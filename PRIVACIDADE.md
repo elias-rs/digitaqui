@@ -12,4 +12,4 @@ Os arquivos ficam em `~/.local/share/digitaqui` no Linux e em `%LOCALAPPDATA%\Di
 
 ## O que vai para a internet
 
-Só quando alguém aperta “Procurar atualização”: um pedido a `api.github.com` para saber o número da última versão. O GitHub recebe o endereço de internet do computador, como em qualquer acesso. Nenhum dado de perfil vai junto.
+Só quando alguém aperta “Procurar atualização”: um pedido a `api.github.com` para saber o número da última versão. O GitHub recebe o endereço de internet do computador, como em qualquer acesso. Nenhum dado de perfil vai junto. Se a pessoa escolher “Atualizar agora”, o arquivo da versão nova é baixado de `github.com`.

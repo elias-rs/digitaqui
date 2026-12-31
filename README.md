@@ -36,7 +36,7 @@ Pensado também para computadores de uso público.
 
 - O perfil pede só um apelido e uma senha. Nada de e-mail, nome completo ou idade.
 - O progresso fica no computador, cifrado. Sem a senha ou o código de recuperação, ninguém o lê, nem nós.
-- O programa **não usa a internet**. A exceção é o botão “Procurar atualização”, que pergunta ao GitHub qual é a última versão. Ele não baixa nem instala nada sozinho.
+- O programa **não usa a internet**. A exceção é o botão “Procurar atualização”, que pergunta ao GitHub qual é a última versão. Se houver uma, ele baixa, confere a soma SHA-256 e troca o programa só depois que alguém aperta “Atualizar agora”. Nada acontece sozinho.
 - Quem entra como visitante não deixa nada gravado.
 
 O apelido e o modo do perfil ficam visíveis na tela de entrada, então prefira um apelido que não identifique você. Mais detalhes em [PRIVACIDADE.md](PRIVACIDADE.md) e [SECURITY.md](SECURITY.md).

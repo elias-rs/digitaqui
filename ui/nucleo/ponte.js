@@ -55,6 +55,10 @@ const ensaio = (() => {
     atualizar: () => {
       throw 'Disponível só no programa instalado.';
     },
+    instalar: () => {
+      throw 'Disponível só no programa instalado.';
+    },
+    reiniciar: () => null,
     pagina: () => null,
     telaCheia: () => null
   };

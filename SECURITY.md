@@ -7,6 +7,14 @@
 - Arquivo alterado ou corrompido é recusado.
 - As telas têm regras que bloqueiam conexões, páginas de fora, janelas novas e downloads.
 
+## Como a atualização é protegida
+
+- Só começa quando alguém pede, e só fala com `api.github.com` e `github.com`, por HTTPS. Os endereços são fixos no programa.
+- O arquivo precisa ter a mesma soma SHA-256 que o GitHub registrou na publicação. Diferente disso, nada é trocado.
+- Antes da troca, a versão nova precisa abrir neste computador. Se falhar, a atual continua no lugar.
+- Versão mais antiga nunca é instalada por cima.
+- A soma não protege se a própria conta do GitHub for invadida. Os arquivos ainda não têm assinatura digital.
+
 ## O que isso não protege
 
 - Um computador já comprometido: um programa espião que registra teclas vê a senha.

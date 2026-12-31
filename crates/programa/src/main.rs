@@ -5,8 +5,8 @@
 mod pedidos;
 mod telas;
 
-use std::path::PathBuf;
-use std::sync::mpsc;
+use std::path::{Path, PathBuf};
+use std::sync::{mpsc, OnceLock};
 use std::time::{Duration, Instant};
 
 use tao::dpi::LogicalSize;
@@ -20,9 +20,23 @@ pub enum Aviso {
     Responde(String),
     TelaCheia,
     Fecha,
+    /// Fecha e abre de novo, já na versão atualizada.
+    Reinicia,
+}
+
+/// Onde este programa está. Guardado ao abrir, porque depois da atualização o sistema
+/// passa a mostrar o arquivo antigo.
+pub fn exe() -> &'static Path {
+    static EXE: OnceLock<PathBuf> = OnceLock::new();
+    EXE.get_or_init(|| std::env::current_exe().unwrap_or_default())
 }
 
 fn main() {
+    // A versão atual chama a nova assim antes de trocar: se ela chega até aqui, ela roda neste sistema
+    if std::env::args_os().nth(1).is_some_and(|a| a == "--confere") {
+        return;
+    }
+    digitaqui_nucleo::atualizador::limpa(exe());
     if let Err(e) = roda() {
         mostra_erro(&e);
         std::process::exit(1);
@@ -118,6 +132,11 @@ fn roda() -> Result<(), String> {
             }
             Event::NewEvents(StartCause::ResumeTimeReached { .. }) if fechando.is_some() => *fluxo = ControlFlow::Exit,
             Event::UserEvent(Aviso::Fecha) => *fluxo = ControlFlow::Exit,
+            Event::UserEvent(Aviso::Reinicia) => {
+                if std::process::Command::new(exe()).spawn().is_ok() {
+                    *fluxo = ControlFlow::Exit;
+                }
+            }
             Event::UserEvent(Aviso::TelaCheia) => janela.set_fullscreen(if janela.fullscreen().is_some() { None } else { Some(Fullscreen::Borderless(None)) }),
             Event::UserEvent(Aviso::Responde(js)) => {
                 let _ = tela.evaluate_script(&js);

@@ -1,6 +1,7 @@
 //! Os pedidos que as telas podem fazer. Tudo o que não está nesta lista é recusado.
 
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 
 use digitaqui_nucleo::perfis::{Aberto, Perfis};
@@ -48,6 +49,8 @@ enum Acao {
         aparencia: Value,
     },
     Atualizar {},
+    Instalar {},
+    Reiniciar {},
     Pagina {},
     TelaCheia {},
     Fechar {},
@@ -115,8 +118,13 @@ impl Nucleo {
                 std::fs::write(&self.maquina, b).map_err(|e| e.to_string())?;
                 Value::Null
             }
-            Acao::Atualizar {} => {
-                serde_json::to_value(atualizador::procura(VERSAO)?).map_err(|e| e.to_string())?
+            Acao::Atualizar {} => serde_json::to_value(atualizador::procura(VERSAO, crate::exe())?)
+                .map_err(|e| e.to_string())?,
+            // Vai em uma linha à parte: veja `atende`
+            Acao::Instalar {} => return Err("Pedido fora de hora.".into()),
+            Acao::Reiniciar {} => {
+                let _ = volta.send_event(Aviso::Reinicia);
+                Value::Null
             }
             Acao::Pagina {} => {
                 abre_no_navegador()?;
@@ -176,6 +184,42 @@ fn para_script(v: &Value) -> String {
         .replace('\u{2029}', "\\u2029")
 }
 
+static INSTALANDO: AtomicBool = AtomicBool::new(false);
+
+/// Baixa e troca o programa sem parar os outros pedidos. O andamento aparece na tela.
+fn instala(id: u64, volta: EventLoopProxy<Aviso>) {
+    if INSTALANDO.swap(true, Ordering::SeqCst) {
+        responde(
+            &volta,
+            id,
+            Err("A atualização já está em andamento.".into()),
+        );
+        return;
+    }
+    std::thread::spawn(move || {
+        let r = atualizador::atualiza(VERSAO, crate::exe(), |p| {
+            let _ = volta.send_event(Aviso::Responde(format!(
+                "window.__andamento && window.__andamento({p})"
+            )));
+        });
+        INSTALANDO.store(false, Ordering::SeqCst);
+        responde(&volta, id, r.map(|v| json!({ "versao": v })));
+    });
+}
+
+fn responde(volta: &EventLoopProxy<Aviso>, id: u64, r: Result<Value, String>) -> bool {
+    let (ok, v) = match r {
+        Ok(v) => (true, v),
+        Err(e) => (false, Value::String(e)),
+    };
+    volta
+        .send_event(Aviso::Responde(format!(
+            "window.__resposta({id},{ok},{})",
+            para_script(&v)
+        )))
+        .is_ok()
+}
+
 pub fn atende(pasta: &Path, pedidos: Receiver<String>, volta: EventLoopProxy<Aviso>) {
     let mut n = Nucleo {
         perfis: Perfis::em(pasta.join("perfis")),
@@ -186,18 +230,12 @@ pub fn atende(pasta: &Path, pedidos: Receiver<String>, volta: EventLoopProxy<Avi
         let Ok(p) = serde_json::from_str::<Pedido>(&t) else {
             continue;
         };
-        let (ok, v) = match n.faz(p.acao, &volta) {
-            Ok(v) => (true, v),
-            Err(e) => (false, Value::String(e)),
-        };
-        if volta
-            .send_event(Aviso::Responde(format!(
-                "window.__resposta({},{ok},{})",
-                p.id,
-                para_script(&v)
-            )))
-            .is_err()
-        {
+        if matches!(p.acao, Acao::Instalar {}) {
+            instala(p.id, volta.clone());
+            continue;
+        }
+        let r = n.faz(p.acao, &volta);
+        if !responde(&volta, p.id, r) {
             break;
         }
     }

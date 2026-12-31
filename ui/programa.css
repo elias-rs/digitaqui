@@ -209,3 +209,29 @@ body {
   width: 46px;
   background: #f2b01e;
 }
+
+/* Aviso de versão nova, na tela de entrada */
+.nova-v {
+  width: calc(100% - 48px);
+  max-width: 620px;
+  margin: 0 auto 16px;
+  padding: 14px 18px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.nova-v > div {
+  flex: 1 1 180px;
+}
+.nova-v b {
+  font-weight: 700;
+}
+.nova-v p {
+  font-size: 14px;
+  color: var(--tinta2);
+}
+.nova-v .cano {
+  margin-top: 8px;
+  max-width: none;
+}

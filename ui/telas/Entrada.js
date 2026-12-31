@@ -1,5 +1,5 @@
 import { api, noPrograma } from '../nucleo/ponte.js';
-import { maquina, abre, sessao } from '../nucleo/loja.js';
+import { maquina, abre, sessao, despeja } from '../nucleo/loja.js';
 import { vai } from '../nucleo/app.js';
 import { Comum } from '../nucleo/comum.js';
 import { toca } from '../nucleo/som.js';
@@ -84,19 +84,49 @@ export default class Entrada extends Comum {
     });
   }
   atualizar() {
+    // Com uma atualização em andamento ou pronta, não há o que procurar
+    if (maquina.nova && maquina.nova.fase !== 'ha') return;
     return this.tenta(async () => {
       this.setState({ nota: 'Procurando...' });
       try {
         const r = await api('atualizar');
-        this.setState({ nota: r.nova ? 'Há uma versão nova: ' + r.versao + '.' : 'Você já tem a versão mais nova.', pagina: !!r.nova });
+        this.nova(r.nova ? { fase: 'ha', versao: r.versao, jeito: r.jeito } : null);
+        this.setState({ nota: r.nova ? '' : 'Você já tem a versão mais nova.' });
+        if (r.nova) toca('sequencia');
       } catch (e) {
         this.setState({ nota: e.message });
       }
     });
   }
+  // Fica na memória do programa: o aviso continua aqui se a pessoa entrar em um perfil e voltar
+  nova(m) {
+    maquina.nova = m && Object.assign({}, maquina.nova, m);
+    this.setState({ nova: maquina.nova });
+  }
+  async instalar() {
+    this.nova({ fase: 'baixa', andou: 0, erro: '' });
+    window.__andamento = p => {
+      if (maquina.nova && maquina.nova.fase === 'baixa') this.nova({ andou: p });
+    };
+    try {
+      const r = await api('instalar');
+      this.nova({ fase: 'pronta', versao: r.versao });
+      toca('conclui');
+    } catch (e) {
+      this.nova({ fase: 'ha', erro: e.message });
+      toca('erro');
+    }
+  }
+  reiniciar() {
+    return this.tenta(async () => {
+      await despeja();
+      await api('reiniciar');
+    });
+  }
   renderVals() {
     const s = this.state,
       L = maquina.perfis || [],
+      N = s.nova || maquina.nova,
       ir = (tela, m) => () => this.setState(Object.assign({ tela, erro: '' }, m));
     const perfis = L.map((p, i) => ({
         l: p.apelido.slice(0, 1).toUpperCase(),
@@ -124,7 +154,39 @@ export default class Entrada extends Comum {
       rotE: s.ocupado ? 'Um instante...' : 'Entrar',
       rotC: s.ocupado ? 'Um instante...' : 'Criar perfil',
       nota: s.nota,
-      pagina: !!s.pagina,
+      temNova: !!N,
+      novaPronta: !!N && N.fase === 'pronta',
+      novaBaixa: !!N && N.fase === 'baixa',
+      novaHa: !!N && N.fase === 'ha' && N.jeito !== 'pagina',
+      novaPagina: !!N && N.fase === 'ha' && (N.jeito === 'pagina' || !!N.erro),
+      novaT: !N
+        ? ''
+        : N.fase === 'pronta'
+          ? 'Atualização pronta'
+          : N.fase === 'baixa'
+            ? 'Atualizando para a versão ' + N.versao
+            : 'Versão ' + N.versao + ' disponível',
+      novaS: !N
+        ? ''
+        : N.fase === 'pronta'
+          ? 'Reinicie o Digitaqui para usar a versão ' + N.versao + '. Os perfis e o progresso continuam.'
+          : N.fase === 'baixa'
+            ? N.andou < 100
+              ? 'Baixando, ' + (N.andou || 0) + '%'
+              : N.jeito === 'pacote'
+                ? 'Digite a senha do administrador na janela do sistema.'
+                : 'Conferindo e instalando...'
+            : N.erro ||
+              (N.jeito === 'pagina'
+                ? 'O programa foi instalado para todos neste computador. Só o administrador pode atualizar, pela página de download.'
+                : N.jeito === 'pacote'
+                  ? 'O sistema vai pedir a senha do administrador.'
+                  : 'Leva menos de um minuto, sem sair do programa.'),
+      novaErro: !!N && !!N.erro,
+      novaSem: !!N && !N.erro,
+      novaW: (N ? N.andou || 0 : 0) + '%',
+      instalar: () => this.instalar(),
+      reiniciar: () => this.reiniciar(),
       versao: maquina.versao,
       lista: s.tela === 'lista',
       senha: s.tela === 'senha',
