@@ -3,13 +3,23 @@ import { Jogo } from '../nucleo/jogo.js';
 import { toca, degrau } from '../nucleo/som.js';
 
 const JOGO = 'vagalumes';
-const LET = ['a', 's', 'd', 'f', 'j', 'k', 'l'],
-  FACEIS = ['d', 'f', 'j', 'k'],
-  RODADAS = [2, 2, 3, 3, 3, 4, 4, 4];
 export default class JogoVagalumes extends Jogo {
   constructor(p) {
     super(p);
     this.iniciaJogo(p);
+    // No começo, as sete teclas da fileira do meio; depois, sete letras sorteadas entre as conhecidas
+    const { n, forca, letras } = this.N,
+      base = ['a', 's', 'd', 'f', 'j', 'k', 'l'];
+    if (n < 18) {
+      this.let = base;
+      this.faceis = ['d', 'f', 'j', 'k'];
+    } else {
+      const L = letras.split('').sort(() => Math.random() - 0.5);
+      this.let = L.slice(0, 7);
+      this.faceis = this.let.slice(1, 5);
+    }
+    if (n < 8) this.let = ['d', 'f', 'j', 'k'];
+    this.rodadas = forca < 0.4 ? [2, 2, 3, 3, 3, 4, 4, 4] : forca < 0.8 ? [2, 3, 3, 4, 4, 4, 5, 5] : [3, 3, 4, 4, 5, 5, 5, 6];
   }
   componentWillUnmount() {
     this.desligaTeclas();
@@ -72,7 +82,7 @@ export default class JogoVagalumes extends Jogo {
     h +=
       '<path d="M-20 640 C260 590 460 610 640 616 C860 600 1060 600 1300 640 V780 H-20Z" fill="#39497A"/><path d="M-20 690 C300 650 560 670 760 664 C960 660 1140 660 1300 690 V780 H-20Z" fill="#2F3E69"/>';
     grupo(S, h);
-    this.vg = LET.map((l, i) => {
+    this.vg = this.let.map((l, i) => {
       const x = 230 + i * 122,
         y = 330 + Math.sin(i * 1.4) * 62 + (i % 2 ? 40 : -10),
         g = grupo(
@@ -107,11 +117,11 @@ export default class JogoVagalumes extends Jogo {
     this.novaSeq();
   }
   usa() {
-    return this.r < 4 ? FACEIS : LET;
+    return this.r < 4 ? this.faceis : this.let;
   }
   novaSeq() {
     this.pista = 0;
-    const n = RODADAS[this.r] || 4,
+    const n = this.rodadas[this.r] || 4,
       s = [];
     while (s.length < n) {
       const l = sorte(this.usa());
@@ -156,13 +166,13 @@ export default class JogoVagalumes extends Jogo {
         this.r++;
         toca('sequencia', { daqui: 0.3 });
         this.feliz = 1;
-        this.setState({ prog: this.r / RODADAS.length });
-        if (this.r % 2 === 0 && this.r < RODADAS.length) {
+        this.setState({ prog: this.r / this.rodadas.length });
+        if (this.r % 2 === 0 && this.r < this.rodadas.length) {
           this.cura(25);
           this.fala('Pó de estrela: mais vida!');
           this.estrelinhas(this.ar, this.b.x, this.b.y - 200, 14, ['#FFE77A', '#fff', '#F9A8C2']);
         } else this.fala(sorte(['Que memória!', 'Isso!', 'Brilhou!']));
-        if (this.r >= RODADAS.length) {
+        if (this.r >= this.rodadas.length) {
           this.modo = 'fim';
           this.encerra('A noite ficou iluminada!');
         } else {
@@ -192,7 +202,7 @@ export default class JogoVagalumes extends Jogo {
         this.k++;
         if (this.k < this.seq.length) {
           this.acende(this.seq[this.k]);
-          this.tt = Math.max(0.78, 1 - this.r * 0.03);
+          this.tt = Math.max(0.78, 1 - this.r * 0.03) - this.N.forca * 0.18;
         } else {
           this.modo = 'vez';
           this.pos = 0;
@@ -201,7 +211,7 @@ export default class JogoVagalumes extends Jogo {
       } else if (this.modo === 'pausa' && this.tt < 0) this.novaSeq();
     } else if (F === 'inicio' && this.tt < 0) {
       this.tt = 0.9;
-      this.acende(sorte(FACEIS));
+      this.acende(sorte(this.faceis));
     }
     const perdeu = this.state.perdeu,
       ajuda = F === 'jogo' && this.modo === 'vez' && this.pista > 1 ? this.seq[this.pos] : '';

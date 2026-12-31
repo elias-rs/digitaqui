@@ -1,13 +1,19 @@
 import { loja, sessao, perfil, ate, resumo, ritmo, teclasFracas, resultado, fecha } from '../nucleo/loja.js';
 import { infoBasico, infoExpert } from '../nucleo/licoes.js';
+import { MUNDOS } from '../dados/infantil.js';
+import { TOTAL, infoInfantil, telaInfantil, preparaInfantil, infantilPadrao } from '../nucleo/infantil.js';
+import { toca } from '../nucleo/som.js';
+import { vai } from '../nucleo/app.js';
 import { Comum } from '../nucleo/comum.js';
 
 export default class Trilha extends Comum {
   constructor(p) {
     super(p);
     const pf = { nome: perfil.nome, modo: perfil.modo },
-      md = sessao.getItem('digitaqui-aba') || pf.modo || 'basico';
-    this.state = Object.assign({ pf, inf: md === 'infantil', ap: this.lerAp(p) }, this.onde(md === 'expert' ? 1 : 0));
+      ap = this.lerAp(p),
+      // Quem trocou o padrão para Básico nas configurações começa por ele
+      md = sessao.getItem('digitaqui-aba') || (infantilPadrao(ap) ? 'infantil' : pf.modo === 'infantil' ? 'basico' : pf.modo) || 'basico';
+    this.state = Object.assign({ pf, inf: md === 'infantil', ap }, this.onde(md === 'expert' ? 1 : 0));
   }
   onde(m) {
     const s = Math.min(150, ate(m ? 'expert' : 'basico') + 1);
@@ -15,7 +21,6 @@ export default class Trilha extends Comum {
   }
   leva(o) {
     sessao.setItem('digitaqui-sessao', JSON.stringify(Object.assign({ modo: this.state.m ? 'expert' : 'basico', n: this.state.s }, o)));
-    sessao.setItem('digitaqui-crianca', '0');
   }
   lista(k) {
     try {
@@ -31,13 +36,85 @@ export default class Trilha extends Comum {
     return this.state.inf ? 'n0' : 'n' + Math.floor((this.state.s - 1) / 50);
   }
   doce() {
-    return !!this.state.inf;
+    return !!this.state.inf || (!this.state.m && super.doce());
   }
   aba(id) {
     try {
       sessao.setItem('digitaqui-aba', id);
     } catch (e) {}
     this.setState(Object.assign({ inf: id === 'infantil' }, this.onde(id === 'expert' ? 1 : 0)));
+  }
+  // A trilha das 50 lições
+  valsInf() {
+    const feitas = ate('infantil'),
+      n = Math.min(TOTAL, feitas + 1),
+      i = infoInfantil(n),
+      R = this.state.inf ? k => resultado('infantil', k) : () => null,
+      ir = k => vai(preparaInfantil(k));
+    return {
+      infN: n,
+      infRot:
+        feitas >= TOTAL
+          ? 'Você terminou a trilha! Quer brincar de novo?'
+          : feitas
+            ? 'Continue de onde parou, lição ' + n
+            : 'Sua primeira lição',
+      infNome: i.foco,
+      infSub: 'Mundo ' + (i.mundo + 1) + ': ' + i.unidade,
+      infBot: i.jogo ? 'Jogar' : 'Começar',
+      infArte: (i.novas
+        ? [...i.novas.toUpperCase()]
+        : i.jogo
+          ? ['★']
+          : [
+              ['F', 'J'],
+              ['A', 'E'],
+              ['L', 'H'],
+              ['!', '?'],
+              ['Ã', '7']
+            ][i.mundo]
+      ).map(x => ({ x })),
+      infIr: () => ir(n),
+      infComeco: !feitas,
+      infTeste: () => sessao.setItem('digitaqui-sessao', JSON.stringify({ modo: 'infantil', tipo: 'teste' })),
+      soltaJogo: () => sessao.setItem('digitaqui-jogo', ''),
+      infAviso: this.state.avisoInf || '',
+      mundos: MUNDOS.map((m, j) => {
+        const q = Math.max(0, Math.min(10, feitas - j * 10));
+        return {
+          nome: j + 1 + '. ' + m.nome,
+          oq: m.oq,
+          w: q * 10 + '%',
+          q: q + ' de 10',
+          nos: Array.from({ length: 10 }, (_, a) => {
+            const k = j * 10 + a + 1,
+              l = infoInfantil(k),
+              r = R(k),
+              ok = k <= feitas,
+              at = k === feitas + 1,
+              est = r ? r.e || 0 : 0;
+            return {
+              txt: k,
+              jogo: !!l.jogo,
+              num: !l.jogo,
+              tem: ok,
+              es: ok ? [1, 2, 3].map(e => ({ c: e <= Math.max(1, est) ? 'sim' : '' })) : [],
+              dica: l.foco,
+              rot: 'Lição ' + k + ', ' + l.foco + (l.jogo ? ', minigame' : '') + (ok ? ', concluída' : at ? ', próxima' : ', fechada'),
+              d: j * 45 + a * 18 + 'ms',
+              c: 'sessao no e0 ' + ['f5', 'f4', 'f3', 'f2e', 'f2d'][j] + (ok ? '' : at ? ' vez' : ' presa'),
+              pegar: () => {
+                if (ok || at) ir(k);
+                else {
+                  toca('erro');
+                  this.setState({ avisoInf: 'A lição ' + k + ' abre depois da ' + (k - 1) + '. Agora é a vez da ' + n + '.' });
+                }
+              }
+            };
+          })
+        };
+      })
+    };
   }
   renderVals() {
     const s = this.state;
@@ -161,11 +238,12 @@ export default class Trilha extends Comum {
       ]
         .slice(0, s.pf.modo === 'infantil' ? 2 : 3)
         .map(x => ({ nome: x[1], on: x[0] === (s.inf ? 'infantil' : s.m ? 'expert' : 'basico'), pegar: () => this.aba(x[0]) })),
+      ...(s.inf ? this.valsInf() : {}),
       infantil: s.inf,
       estudo: !s.inf,
       visita: s.inf && s.pf.modo !== 'infantil',
       titulo: s.inf ? (s.pf.modo === 'infantil' && s.pf.nome ? 'Oi, ' + s.pf.nome + '!' : 'Hora de brincar') : 'Sua trilha',
-      subT: s.inf ? 'Escolha um jogo ou uma aventura' : ateN + ' de 150 sessões concluídas',
+      subT: s.inf ? Math.min(TOTAL, ate('infantil')) + ' de ' + TOTAL + ' lições concluídas' : ateN + ' de 150 sessões concluídas',
       figs: this.lista('digitaqui-figurinhas').length ? this.lista('digitaqui-figurinhas').length + ' de 6 figurinhas.' : '',
       jogos: [
         ['pedras', '#JogoPedras', 'Pedras do rio', 'Escreva palavras para pular as pedras'],

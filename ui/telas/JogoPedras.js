@@ -321,12 +321,19 @@ export default class JogoPedras extends Jogo {
       (n.i % 2 ? '<path d="M-' + (w - 8) + ' 8 q10 -16 26 -10 q-6 10 -26 10Z" fill="#7CC796"/>' : '')
     );
   }
+  // Palavras do nível da criança. Com poucas letras, viram grupinhos como "jf" e "dkd"
   palavra(longa, fora) {
-    const B = (longa ? LONGAS : this.passo < 5 ? CURTAS.filter(x => x.length < 6) : CURTAS).filter(
-      x => !this.usadas.includes(x) && !fora.includes(x[0])
-    );
-    const w = sorte(B.length ? B : (longa ? LONGAS : CURTAS).filter(x => !fora.includes(x[0])));
-    this.usadas = this.usadas.concat(w).slice(-14);
+    const N = this.N,
+      m = Math.round(4 + N.forca * 3 + this.passo / 7);
+    let P = N.n >= 26 ? CURTAS.concat(LONGAS, N.palavras) : N.palavras;
+    if (P.length < 10) {
+      const L = (N.letras.length < 4 ? 'fjdk' : N.letras).split('');
+      P = L.flatMap(a => L.filter(b => b !== a).flatMap(b => (longa ? [a + b + a + b, a + a + b + b] : [a + b, a + b + a])));
+    } else P = P.filter(x => (longa ? x.length > m && x.length < m + 4 : x.length <= m));
+    const livres = P.filter(x => !fora.includes(x[0])),
+      B = livres.filter(x => !this.usadas.includes(x)),
+      w = sorte(B.length ? B : livres.length ? livres : P);
+    this.usadas = this.usadas.concat(w).slice(-30);
     return w;
   }
   placas() {
@@ -336,7 +343,12 @@ export default class JogoPedras extends Jogo {
     this.sel = null;
     const prox = this.nos[this.passo];
     if (!prox) {
-      this.op = [{ no: { x: this.xf - 10, y: 604, i: TOTAL + 1, fim: true, af: 0 }, w: 'pular' }];
+      this.op = [
+        {
+          no: { x: this.xf - 10, y: 604, i: TOTAL + 1, fim: true, af: 0 },
+          w: [...'pular'].every(c => this.N.letras.includes(c)) ? 'pular' : this.palavra(true, [])
+        }
+      ];
     } else {
       const f = [];
       this.op = prox.map(no => {
@@ -397,7 +409,7 @@ export default class JogoPedras extends Jogo {
       return;
     }
     this.susto = 0.75;
-    const v = this.fere(12);
+    const v = this.fere(Math.round(9 + this.N.forca * 8));
     this.op.forEach(x => {
       x.treme = 0.35;
     });

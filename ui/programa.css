@@ -102,3 +102,110 @@ body {
 .volume {
   --t: linear-gradient(90deg, oklch(0.88 calc(0.05 * var(--s)) var(--h)), oklch(0.72 calc(0.13 * var(--s)) var(--h)));
 }
+
+/* Trilha do Infantil */
+.mundos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.aviso-m {
+  min-height: 20px;
+  margin-bottom: -10px;
+  text-align: center;
+  font-weight: 600;
+  color: var(--tinta2);
+}
+.mundo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+}
+.mundo-t {
+  flex: 1 1 230px;
+}
+.mundo-t h2,
+.tit-j {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.mundo-t p {
+  font-size: 14px;
+  color: var(--tinta2);
+}
+.nos {
+  flex: 999 1 600px;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(44px, 1fr));
+  gap: 6px 10px;
+}
+.no-c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.sessao.no {
+  width: 100%;
+  max-width: 64px;
+  height: 56px;
+  border-radius: 20px;
+  font-size: 18px;
+}
+.sessao.no svg {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.est-n {
+  display: flex;
+  gap: 1px;
+  height: 14px;
+}
+.est-n svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--linha);
+}
+.est-n svg.sim {
+  fill: #f2b01e;
+}
+@media (max-width: 900px) {
+  .nos {
+    grid-template-columns: repeat(5, minmax(44px, 1fr));
+  }
+}
+
+/* Lição infantil: uma etapa curta por vez, em letra maior */
+.licao.curta .texto {
+  font-size: clamp(27px, 3.3vw, 42px);
+  text-align: center;
+}
+.etapas {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+}
+.etapas i {
+  width: 30px;
+  height: 9px;
+  max-width: 6vw;
+  border-radius: 5px;
+  background: var(--linha);
+  transition:
+    background 0.25s,
+    width 0.25s;
+}
+.etapas .foi {
+  background: #35b071;
+}
+.etapas .vez {
+  width: 46px;
+  background: #f2b01e;
+}

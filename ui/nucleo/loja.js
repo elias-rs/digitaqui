@@ -1,8 +1,16 @@
 import { api } from './ponte.js';
 import { BASICO, EXPERT } from '../dados/sessoes.js';
+import { LICOES } from '../dados/infantil.js';
 
 // ===== Dados do perfil aberto. Só saem da memória cifrados, pelo núcleo em Rust. O visitante não grava nada =====
-const novo = () => ({ kv: {}, prog: { basico: {}, expert: {} }, base: { basico: 0, expert: 0 }, teclas: {}, dias: [], pratica: 0 });
+const novo = () => ({
+  kv: {},
+  prog: { basico: {}, expert: {}, infantil: {} },
+  base: { basico: 0, expert: 0, infantil: 0 },
+  teclas: {},
+  dias: [],
+  pratica: 0
+});
 export const maquina = { fraco: false, layout: 'abnt2', versao: '', aparencia: null, perfis: [] };
 export let perfil = { id: '', nome: '', modo: '', visitante: true };
 let D = novo(),
@@ -19,6 +27,9 @@ export const despeja = () => {
 export function abre(p, dados) {
   perfil = { id: p.id || '', nome: p.apelido || '', modo: p.modo || 'basico', visitante: !p.id };
   D = Object.assign(novo(), dados || {});
+  // Perfis criados antes da trilha do Infantil
+  D.prog.infantil ||= {};
+  D.base.infantil ||= 0;
   memoria.clear();
   if (!D.kv['digitaqui-aparencia'] && maquina.aparencia) D.kv['digitaqui-aparencia'] = JSON.stringify(maquina.aparencia);
 }
@@ -63,11 +74,12 @@ export const sessao = {
 
 // ===== Progresso =====
 const hoje = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const minimo = (modo, n) => (modo === 'expert' ? EXPERT : BASICO)[n - 1][5];
+const TOTAL = { basico: BASICO.length, expert: EXPERT.length, infantil: LICOES.length };
+const minimo = (modo, n) => (modo === 'infantil' ? LICOES[n - 1].min || 0 : (modo === 'expert' ? EXPERT : BASICO)[n - 1][5]);
 export const feita = (modo, n) => n <= D.base[modo] || !!(D.prog[modo][n] && D.prog[modo][n].ok);
 export const ate = modo => {
   let n = 0;
-  while (n < 150 && feita(modo, n + 1)) n++;
+  while (n < TOTAL[modo] && feita(modo, n + 1)) n++;
   return n;
 };
 export const resultado = (modo, n) => D.prog[modo][n];
@@ -124,7 +136,7 @@ export const ritmo = modo => {
 };
 export function resumo() {
   let e = 0;
-  for (const m of ['basico', 'expert']) for (const n in D.prog[m]) e += D.prog[m][n].e || 0;
+  for (const m of ['basico', 'expert', 'infantil']) for (const n in D.prog[m]) e += D.prog[m][n].e || 0;
   try {
     for (const v of Object.values(JSON.parse(D.kv['digitaqui-estrelas'] || '{}'))) e += v;
   } catch (x) {

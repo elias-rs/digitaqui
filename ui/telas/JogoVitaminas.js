@@ -150,8 +150,11 @@ export default class JogoVitaminas extends Jogo {
     this.novoPedido();
   }
   novoPedido() {
-    const k = Object.keys(FRUTAS),
-      nf = this.n < 2 ? 2 : 3,
+    // Só entram frutas que a criança já consegue escrever
+    const F = Object.keys(FRUTAS),
+      sabe = F.filter(f => [...f].every(c => this.N.letras.includes(c))),
+      k = sabe.length > 5 ? sabe : F,
+      nf = this.n < 2 && this.N.forca < 0.7 ? 2 : 3,
       L = [];
     while (L.length < nf) {
       const f = sorte(k);
@@ -273,7 +276,7 @@ export default class JogoVitaminas extends Jogo {
       return;
     }
     this.susto = 0.6;
-    if (this.fere(9) <= 0) {
+    if (this.fere(Math.round(7 + this.N.forca * 7)) <= 0) {
       this.vida = 50;
       this.setState({ vida: 50 });
       this.fala('Calma! Respire e continue.');

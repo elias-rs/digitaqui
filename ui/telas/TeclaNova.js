@@ -3,6 +3,7 @@ import { sessao, maquina } from '../nucleo/loja.js';
 import { DEDO, corDedo } from '../nucleo/desenho.js';
 import { Comum } from '../nucleo/comum.js';
 import { toca, degrau } from '../nucleo/som.js';
+import { infoInfantil, letrasInfantil } from '../nucleo/infantil.js';
 
 export default class TeclaNova extends Comum {
   constructor(p) {
@@ -14,9 +15,11 @@ export default class TeclaNova extends Comum {
     this.state = { ap: this.lerAp(p), n: 0, ruim: false };
     let n = 1;
     try {
-      n = JSON.parse(sessao.getItem('digitaqui-sessao')).n;
+      const q = JSON.parse(sessao.getItem('digitaqui-sessao'));
+      n = q.n;
+      this.inf = q.modo === 'infantil';
     } catch (e) {}
-    this.i = infoBasico(n);
+    this.i = this.inf ? infoInfantil(n) : infoBasico(n);
     const us = /^us/.test(this.state.ap.layout),
       K = (this.i.novas || 'fj').replace('ç', us ? ';' : 'ç').split('');
     this.S = K.length > 1 ? [0, 1, 0, 0, 1, 1, 0, 1].map(i => K[i]).join('') : K[0].repeat(6);
@@ -27,6 +30,9 @@ export default class TeclaNova extends Comum {
   }
   componentWillUnmount() {
     this.desligaTeclas();
+  }
+  doce() {
+    return this.inf || super.doce();
   }
   cor() {
     return 'n0';
@@ -54,11 +60,17 @@ export default class TeclaNova extends Comum {
         }),
       campo: this.campo,
       letra: acabou ? this.K.join(' ').toUpperCase() : l.toUpperCase(),
-      titulo: 'Sessão ' + this.i.n + ': ' + this.i.foco,
+      titulo: (this.inf ? 'Lição ' : 'Sessão ') + this.i.n + ': ' + this.i.foco,
       sub: this.i.nivel + ', ' + this.i.unidade.toLowerCase(),
       fecho: this.i.n === 1 ? 'O F e o J já são seus.' : 'Agora elas entram nas palavras.',
       minuscula: acabou ? '' : l,
-      so: this.i.n < 11 ? 'asdfghjklç' : this.i.n < 21 ? 'qwertyuiopasdfghjklç' : 'qwertyuiopasdfghjklçzxcvbnm,.',
+      so: this.inf
+        ? letrasInfantil(this.i.n)
+        : this.i.n < 11
+          ? 'asdfghjklç'
+          : this.i.n < 21
+            ? 'qwertyuiopasdfghjklç'
+            : 'qwertyuiopasdfghjklçzxcvbnm,.',
       capC: 'cap grande ' + (l === 'ç' || l === ';' ? 'f5' : l === ',' ? 'f3' : l === '.' ? 'f4' : corDedo(l)),
       rotulo: acabou ? 'Muito bem' : s.n < 2 ? 'Tecla nova' : 'Agora misturando',
       antes: acabou ? 'Você já conhece' : 'Digite',

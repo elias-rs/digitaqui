@@ -1,4 +1,5 @@
-import { loja, treinou } from './loja.js';
+import { loja, sessao, treinou, conclui } from './loja.js';
+import { TOTAL, nivelDoJogo, telaInfantil, preparaInfantil } from './infantil.js';
 import { cria, r1, DEDO, corDedo, PELES } from './desenho.js';
 import { Comum } from './comum.js';
 import { toca, degrau } from './som.js';
@@ -10,6 +11,9 @@ export class Jogo extends Comum {
     try {
       Object.assign(h, JSON.parse(loja.getItem('digitaqui-heroi') || '{}'));
     } catch (e) {}
+    // Aberto pela trilha, o jogo é uma lição; aberto pelo cartaz, é só diversão, no nível da criança
+    this.licao = Number(sessao.getItem('digitaqui-jogo')) || 0;
+    this.N = nivelDoJogo(this.licao);
     this.campoEl = null;
     this.campo = el => {
       this.campoEl = el;
@@ -179,7 +183,9 @@ export class Jogo extends Comum {
           loja.setItem('digitaqui-recordes', JSON.stringify(R));
         }
       } catch (e) {}
-      treinou();
+      if (this.licao)
+        conclui('infantil', this.licao, { ppm: 0, prec: Math.round(prec), est: est > 4 ? 3 : est > 2 ? 2 : 1, inteiro: !perdeu });
+      else treinou();
       if (est)
         try {
           const E = JSON.parse(loja.getItem('digitaqui-estrelas') || '{}');
@@ -234,7 +240,13 @@ export class Jogo extends Comum {
         e.target.value = '';
         if (c && s.fase === 'jogo') this.letra(c);
       },
-      nomeJogo: d.nome,
+      nomeJogo: (this.licao ? 'Lição ' + this.licao + ': ' : '') + d.nome,
+      proxT: !this.licao ? 'Outros jogos' : this.licao < TOTAL ? 'Próxima lição' : 'Ir para a trilha',
+      proxH: '#' + (this.licao && this.licao < TOTAL ? telaInfantil(this.licao + 1) : 'Trilha'),
+      prox1: () => {
+        if (this.licao && this.licao < TOTAL) preparaInfantil(this.licao + 1);
+      },
+      saiT: this.licao ? 'Ir para a trilha' : 'Outros jogos',
       regra: d.regra,
       regra2: d.regra2,
       inicio: s.fase === 'inicio',

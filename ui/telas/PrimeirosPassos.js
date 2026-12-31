@@ -1,6 +1,7 @@
 import { sessao } from '../nucleo/loja.js';
 import { Comum } from '../nucleo/comum.js';
 import { toca, degrau } from '../nucleo/som.js';
+import { infantilPadrao, preparaInfantil } from '../nucleo/infantil.js';
 
 const TAREFAS = [
   null,
@@ -140,7 +141,10 @@ export default class PrimeirosPassos extends Comum {
               'O espaço separa as palavras.',
               'Sair e voltar é o segredo de digitar sem olhar.'
             ][n],
-      primeira: () => sessao.setItem('digitaqui-sessao', JSON.stringify({ modo: 'basico', n: 1 })),
+      primeira: () => {
+        if (infantilPadrao(s.ap)) preparaInfantil(1);
+        else sessao.setItem('digitaqui-sessao', JSON.stringify({ modo: 'basico', n: 1 }));
+      },
       continuar: () => this.vai(n + 1),
       refazer: () => this.vai(0)
     };

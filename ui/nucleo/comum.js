@@ -1,9 +1,14 @@
 import { loja, sessao, maquina } from './loja.js';
 import { Peca } from './motor.js';
 import { ajusta, toca } from './som.js';
+import { infantilPadrao } from './infantil.js';
 
 // O que todas as telas têm: aparência, teclado, foco e contas de resultado
 export class Comum extends Peca {
+  // Cores e letras do Infantil: cada tela pode decidir por conta própria
+  doce() {
+    return infantilPadrao(this.state && this.state.ap);
+  }
   lerAp(p) {
     const a = {
       visual: maquina.fraco ? 'leve' : 'vidro',
@@ -131,7 +136,7 @@ export class Comum extends Peca {
     ajusta(a);
     return {
       ap: a,
-      ehDoce: !!(this.doce && this.doce()),
+      ehDoce: !!this.doce(),
       apAberta: !!s.apAberta,
       abrirAp: () => this.setState({ apAberta: true }),
       somRot: a.som ? 'Silenciar' : 'Ligar o som',
@@ -190,10 +195,10 @@ export class Comum extends Peca {
       avisoLeve: !!s.avisoLeve,
       entendi: () => this.setState({ avisoLeve: false, avisoTec: '' }),
       avisoTec: s.avisoTec || '',
-      corS: this.paleta(a, this.doce && this.doce()),
+      corS: this.paleta(a, this.doce()),
       cls:
         'app' +
-        (this.doce && this.doce() ? ' doce' : '') +
+        (this.doce() ? ' doce' : '') +
         (this.volta ? ' volta' : '') +
         ' v-' +
         a.visual +

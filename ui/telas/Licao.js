@@ -4,6 +4,17 @@ import { AV } from '../dados/aventuras.js';
 import { dedoDe } from '../nucleo/dedos.js';
 import { Comum } from '../nucleo/comum.js';
 import { toca, tecla, degrau } from '../nucleo/som.js';
+import {
+  TOTAL,
+  infoInfantil,
+  textoInfantil,
+  textoAventura,
+  doBasico,
+  etapas,
+  infantilPadrao,
+  preparaInfantil
+} from '../nucleo/infantil.js';
+import { vai } from '../nucleo/app.js';
 
 export default class Licao extends Comum {
   constructor(p) {
@@ -28,33 +39,62 @@ export default class Licao extends Comum {
     } catch (e) {}
     this.modo = q.modo || 'basico';
     this.tipo = q.tipo || 'licao';
-    let n = q.n || Math.min(150, ate('basico') + 1);
-    if (n === 148 && this.tipo === 'licao' && piorSessao('basico')) n = piorSessao('basico');
+    let n = q.n || (this.modo === 'infantil' ? Math.min(TOTAL, ate('infantil') + 1) : Math.min(150, ate('basico') + 1));
+    if (n === 148 && this.modo === 'basico' && this.tipo === 'licao' && piorSessao('basico')) n = piorSessao('basico');
     this.i =
-      this.tipo === 'teste'
-        ? {
-            n,
-            foco: 'Teste de nível',
-            sub: 'Um minuto para achar o seu ponto de partida',
-            meta: this.modo === 'expert' ? 50 : 20,
-            min: this.modo === 'expert' ? 94 : 85,
-            limite: 60
-          }
-        : this.tipo === 'reforco'
-          ? { n, foco: 'Reforço rápido', sub: 'As teclas em que você mais errou', meta: 20, min: 90 }
-          : infoBasico(n);
+      this.tipo === 'aventura'
+        ? { n: 0, foco: AV[this.av].nome, sub: 'Aventura', meta: 10, min: 80 }
+        : this.modo === 'infantil' && this.tipo === 'licao'
+          ? infoInfantil(n)
+          : this.tipo === 'teste'
+            ? {
+                n,
+                foco: 'Teste de nível',
+                sub: 'Um minuto para achar o seu ponto de partida',
+                meta: this.modo === 'expert' ? 50 : 20,
+                min: this.modo === 'expert' ? 94 : 85,
+                limite: 60
+              }
+            : this.tipo === 'reforco'
+              ? { n, foco: 'Reforço rápido', sub: 'As teclas em que você mais errou', meta: 20, min: 90 }
+              : infoBasico(n);
     this.nPedido = q.n || n;
-    const k = sessao.getItem('digitaqui-crianca') === '1';
+    const ap = this.lerAp(p),
+      k = this.modo === 'infantil' || this.tipo === 'aventura' || infantilPadrao(ap);
+    // Cada lição começa por um personagem; as etapas seguintes passam pelos outros
+    if (this.tipo !== 'aventura') this.av = (this.nPedido - 1) % AV.length;
     this.bat = [];
-    this.state = Object.assign(this.zero(), { k, foco: false, ap: this.lerAp(p) });
-    if (!k) this.state.alvo = this.novoTexto();
+    this.state = Object.assign(this.zero(), { k, foco: false, ap });
+    this.state.alvo = this.novoTexto();
   }
   novoTexto() {
-    return this.tipo === 'teste'
-      ? textoTeste(this.modo)
-      : this.tipo === 'reforco'
-        ? textoFracas(teclasFracas(5).join(''))
-        : textoBasico(this.i.n, { layout: this.state.ap.layout, fracas: teclasFracas(8).join('') });
+    const layout = this.state.ap.layout,
+      E =
+        this.tipo === 'aventura'
+          ? textoAventura(AV[this.av].id)
+          : this.modo === 'infantil' && this.tipo === 'licao'
+            ? textoInfantil(this.i.n, { layout })
+            : etapas(
+                this.tipo === 'teste'
+                  ? textoTeste(this.modo)
+                  : this.tipo === 'reforco'
+                    ? textoFracas(teclasFracas(5).join(''))
+                    : textoBasico(this.i.n, { layout, fracas: teclasFracas(8).join('') })
+              );
+    // Onde cada etapa começa no texto completo
+    let p = 0;
+    this.etapas = E.map(t => {
+      const e = { i: p, t };
+      p += t.length + 1;
+      return e;
+    });
+    return E.join(' ');
+  }
+  // A etapa em que a criança está: só muda depois do espaço que separa uma da outra
+  etapa(n) {
+    let k = 0;
+    while (k < this.etapas.length - 1 && n >= this.etapas[k + 1].i) k++;
+    return k;
   }
   doce() {
     return !!this.state.k;
@@ -66,15 +106,13 @@ export default class Licao extends Comum {
     return { txt: '', ini: null, agora: 0, toques: 0, erros: 0, por: {}, fim: false, exemplo: false, ruim: false };
   }
   texto(k) {
-    return (this.state && this.state.alvo) || AV[this.av].frases[0];
+    return this.state.alvo;
   }
   sorteia(k, atual) {
-    if (!k) return this.novoTexto();
-    const B = AV[this.av].frases;
-    let t;
-    do {
-      t = B[Math.floor(Math.random() * B.length)];
-    } while (t === atual);
+    let t,
+      q = 0;
+    do t = this.novoTexto();
+    while (t === atual && ++q < 5);
     return t;
   }
   componentWillUnmount() {
@@ -96,7 +134,7 @@ export default class Licao extends Comum {
       ms = Date.now() - (n.ini || s.ini || Date.now()),
       vel = ms > 1500 ? Math.round(tq / 5 / (ms / 60000)) : 0,
       total = s.k ? (tq - er) * 10 + this.maior() * 5 : vel,
-      ch = s.k ? AV[this.av].id : this.tipo + this.i.n;
+      ch = this.tipo === 'aventura' ? AV[this.av].id : (this.modo === 'infantil' ? 'inf' : s.k ? 'av' : this.tipo) + this.i.n;
     n.total = total;
     n.recorde = false;
     try {
@@ -145,7 +183,7 @@ export default class Licao extends Comum {
     const s = this.state,
       alvo = this.texto(s.k);
     if (s.fim) return;
-    const I = s.k ? {} : this.i,
+    const I = this.i,
       devolve = () => {
         if (this.campo.current) this.campo.current.value = s.txt;
       };
@@ -218,6 +256,9 @@ export default class Licao extends Comum {
     this.setState({ esconde: false });
     this.td = setTimeout(() => this.setState({ esconde: true }), 4000);
   }
+  cenario(n) {
+    return (this.av + this.etapa(n)) % AV.length;
+  }
   termina(n, s) {
     clearInterval(this.t);
     n.fim = true;
@@ -230,23 +271,25 @@ export default class Licao extends Comum {
     const ppm = ms > 1500 ? Math.round(c / 5 / (ms / 60000)) : 0,
       prec = s.toques ? Math.round(((s.toques - s.erros) / s.toques) * 100) : 100,
       est = prec < this.i.min ? 1 : ppm >= this.i.meta ? 3 : 2;
-    if (s.k) {
-      treinou();
+    if (s.k)
       try {
         const f = JSON.parse(loja.getItem('digitaqui-figurinhas') || '[]'),
-          id = AV[this.av].id;
+          id = AV[this.cenario(txt.length)].id;
         if (!f.includes(id)) loja.setItem('digitaqui-figurinhas', JSON.stringify(f.concat(id)));
       } catch (e) {}
-    } else if (this.tipo === 'licao') {
-      const r = conclui('basico', this.nPedido, { ppm, prec, est, inteiro: true });
+    if (this.tipo === 'aventura') treinou();
+    else if (this.tipo === 'licao') {
+      const r = conclui(this.modo, this.nPedido, { ppm, prec, est, inteiro: true });
       n.recorde = r.bate;
       n.passou = r.ok;
-      toca(!r.ok ? 'quase' : r.bate ? 'recorde' : 'conclui');
+      // No Infantil, as estrelas já cantam o resultado
+      if (!s.k) toca(!r.ok ? 'quase' : r.bate ? 'recorde' : 'conclui');
     } else {
       treinou();
-      toca('conclui');
+      if (!s.k) toca('conclui');
       if (this.tipo === 'teste') {
         n.nivel = nivelDoTeste(this.modo, ppm, prec);
+        if (this.modo === 'infantil') n.nivel = Math.min(40, doBasico(n.nivel));
         nivela(this.modo, n.nivel);
       }
     }
@@ -281,7 +324,12 @@ export default class Licao extends Comum {
       }
     const I = this.i,
       completo = v === alvo || !!s.acabou,
-      est = !completo || prec < (s.k ? 87 : I.min) ? 1 : s.k || ppm >= I.meta ? 3 : 2;
+      est = !completo || prec < I.min ? 1 : ppm >= I.meta ? 3 : 2,
+      et = this.etapa(v.length),
+      E = this.etapas[et],
+      cena = AV[this.cenario(v.length)],
+      passou = completo && (this.tipo !== 'licao' || prec >= I.min),
+      proxN = this.modo === 'infantil' && this.tipo === 'licao' && passou && this.nPedido < TOTAL ? this.nPedido + 1 : 0;
     const zerar = extra => {
       clearInterval(this.t);
       this.bat = [];
@@ -298,14 +346,14 @@ export default class Licao extends Comum {
     const passo = v.length % 2;
     return {
       ...this.valsAp(),
-      titulo: s.k ? AV[this.av].nome : this.tipo === 'licao' ? 'Sessão ' + this.nPedido + ': ' + I.foco : I.foco,
-      sub: s.k ? 'Aventura' : I.sub || I.nivel + ', meta de ' + I.meta + ' palavras por minuto',
+      titulo: this.tipo === 'licao' ? (this.modo === 'infantil' ? 'Lição ' : 'Sessão ') + this.nPedido + ': ' + I.foco : I.foco,
+      sub: I.sub || I.nivel + ', meta de ' + I.meta + ' palavras por minuto',
       metaT: 'meta de ' + I.meta,
-      comTeclado: s.k || !I.semTeclado,
-      rotT: I.limite && !s.k ? 'Restante' : 'Tempo',
-      tempo: (x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'))(
-        I.limite && !s.k && !s.fim ? Math.max(0, I.limite - seg) : seg
-      ),
+      comTeclado: !I.semTeclado,
+      podeTrocar: this.modo !== 'infantil' && this.tipo !== 'aventura',
+      livre: this.tipo === 'aventura',
+      rotT: I.limite ? 'Restante' : 'Tempo',
+      tempo: (x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'))(I.limite && !s.fim ? Math.max(0, I.limite - seg) : seg),
       ppm,
       ppmFim: ppm,
       precisao: prec,
@@ -316,7 +364,8 @@ export default class Licao extends Comum {
       digitando: !s.fim,
       fim: s.fim,
       alvo,
-      trocarCrianca: () => zerar({ k: !s.k, alvo: s.k ? this.novoTexto() : null }),
+      // Mesma sessão e mesmo texto, com outra apresentação
+      trocarCrianca: () => zerar({ k: !s.k }),
       recomecar: () => zerar({ alvo: this.sorteia(s.k, alvo) }),
       completo,
       temCena: s.k && !s.fim,
@@ -325,8 +374,17 @@ export default class Licao extends Comum {
       leveE: s.ap.visual === 'leve',
       recorde: !!s.recorde,
       total: s.total ?? Math.max(0, (s.toques - s.erros) * 10),
-      est5: !completo ? 1 : prec >= 97 ? 5 : prec >= 90 ? 4 : prec >= 80 ? 3 : 2,
-      fraseE: completo ? 'Figurinha de ' + AV[this.av].quem + ' para a sua coleção.' : 'Parar também vale. O treino conta.',
+      est5: !completo ? 1 : !passou ? 2 : prec >= 97 ? 5 : prec >= 90 ? 4 : 3,
+      fraseE: !completo
+        ? 'Parar também vale. O treino conta.'
+        : !passou
+          ? 'Faltou pouco! Vá com calma: acertar vale mais que correr.'
+          : proxN
+            ? 'A lição ' + proxN + ' já está aberta.'
+            : 'Figurinha de ' + cena.quem + ' para a sua coleção.',
+      etapaT: this.etapas.length > 1 ? et + 1 + ' de ' + this.etapas.length : '',
+      variasE: s.k && this.etapas.length > 1,
+      passosE: this.etapas.map((e, i) => ({ c: i < et ? 'foi' : i === et ? 'vez' : '' })),
       medE: [
         { n: 'Precisão', v: prec, u: '%' },
         { n: 'Seguidos', v: this.maior(), u: 'acertos' },
@@ -346,21 +404,30 @@ export default class Licao extends Comum {
       parou: !completo,
       compA: completo && !s.k,
       compC: completo && s.k,
-      cenaA: AV[this.av].id,
-      txt: v,
-      segN: this.temQ(),
-      proximaAv: () => {
-        this.av = (this.av + 1) % AV.length;
-        try {
+      semC: !(completo && s.k),
+      cenaA: cena.id,
+      cenaT: E.t,
+      txt: v.slice(E.i, E.i + E.t.length),
+      naoPassou: completo && s.k && !passou,
+      passouC: completo && s.k && passou,
+      rotSegue: proxN ? 'Próxima lição' : this.tipo === 'aventura' ? 'Próxima aventura' : 'Continuar',
+      segue: () => {
+        if (this.tipo === 'aventura') {
+          this.av = (this.av + 1) % AV.length;
           sessao.setItem('digitaqui-av', AV[this.av].id);
-        } catch (e) {}
-        zerar({ alvo: this.sorteia(true, '') });
+          this.i.foco = AV[this.av].nome;
+          zerar({ alvo: this.sorteia(true, '') });
+        } else if (proxN) vai(preparaInfantil(proxN));
+        else vai('Trilha');
       },
-      retC: 'retorno' + (completo ? ' certo' : ''),
-      retT: completo ? ['Boa!', 'Boa!', 'Muito bem!', 'Excelente!'][est] : 'Tudo bem parar',
+      segN: this.temQ(),
+      retC: 'retorno' + (completo && (passou || !s.k) ? ' certo' : ''),
+      retT: completo && s.k && !passou ? 'Quase lá!' : completo ? ['Boa!', 'Boa!', 'Muito bem!', 'Excelente!'][est] : 'Tudo bem parar',
       retS: completo
         ? s.k
-          ? 'Figurinha de ' + AV[this.av].quem + ' para a sua coleção.'
+          ? passou
+            ? 'Você chegou ao fim com ' + cena.quem + '.'
+            : 'Tente de novo para abrir a próxima.'
           : s.erros
             ? 'Você corrigiu e chegou ao fim.'
             : 'Nenhum erro nesta lição.'
@@ -371,7 +438,7 @@ export default class Licao extends Comum {
       serie: this.serie(this.bat, ms),
       ritmo: this.ritmo(this.serie(this.bat, ms)),
       ppmTxt: s.k ? 'palavras por minuto' : 'palavras/min, meta ' + I.meta,
-      precTxt: 'de precisão, mínimo ' + (s.k ? 87 : I.min) + '%',
+      precTxt: 'de precisão, mínimo ' + I.min + '%',
       encerrar: () => this.para(),
       repetir: () => zerar(),
       campo: this.setCampo,
@@ -402,11 +469,18 @@ export default class Licao extends Comum {
         }),
       foco: () => this.setState({ foco: true }),
       semFoco: () => this.setState({ foco: false }),
-      caixa: 'cartao licao' + (s.esconde && !s.k ? ' escondida' : '') + (s.foco ? ' foco' : '') + (s.ruim && !s.fim ? ' errou' : ''),
+      caixa:
+        'cartao licao' +
+        (s.k ? ' curta' : '') +
+        (s.esconde ? ' escondida' : '') +
+        (s.foco ? ' foco' : '') +
+        (s.ruim && !s.fim ? ' errou' : ''),
       ...this.seguidas(),
       pals: this.palavras(alvo, v),
-      letras: alvo.split('').map((ch, i) => {
-        const f = i < v.length,
+      // A criança vê só a etapa atual
+      letras: (s.k ? E.t + (et < this.etapas.length - 1 ? ' ' : '') : alvo).split('').map((ch, j) => {
+        const i = s.k ? j + E.i : j,
+          f = i < v.length,
           ok = f && v[i] === ch,
           at = i === v.length;
         return { ch, c: at ? 'at' : !f ? '' : ok ? 'ok' : 'mal' };
@@ -431,11 +505,13 @@ export default class Licao extends Comum {
         return { x, lx: x - 4, f: 'M' + x + ' 151 l7 -9', op: (v.length / alvo.length) * 1040 + 150 > x ? 0 : 1 };
       }),
       fimTitulo: completo
-        ? s.k
-          ? AV[this.av].chega
+        ? s.k && this.tipo !== 'teste'
+          ? passou
+            ? cena.chega
+            : 'Quase lá!'
           : this.tipo === 'teste'
             ? s.nivel
-              ? 'Você já pode começar na sessão ' + (s.nivel + 1)
+              ? 'Você já pode começar na ' + (this.modo === 'infantil' ? 'lição ' : 'sessão ') + (s.nivel + 1)
               : 'Comece pelo início da trilha'
             : this.tipo === 'reforco'
               ? 'Reforço concluído'

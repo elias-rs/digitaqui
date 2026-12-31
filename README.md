@@ -11,7 +11,7 @@ Feito em Rust, em português, sem anúncios e sem conta na internet.
 
 - **Básico:** 150 sessões, da posição dos dedos até textos com acento, número e símbolo. As mãos na tela mostram o dedo de cada tecla.
 - **Expert:** 150 sessões de digitação de documentos, com o modelo ao lado e os atalhos usados em editores de texto.
-- **Infantil:** 4 jogos e 6 aventuras em que o personagem anda conforme a criança digita.
+- **Infantil:** trilha própria de 50 lições, das primeiras letras a pequenas histórias, com 6 personagens, 4 minigames que acompanham o nível da criança e textos que não se repetem. As 150 sessões do Básico também abrem com os personagens.
 - **Modo descontraído:** palavras soltas, sem acento nem pontuação.
 - **Primeiros passos** para quem nunca digitou, **teste de nível** para quem já digita e **reforço** das teclas mais erradas.
 - Reconhece o teclado (ABNT2, americano, americano internacional e português de Portugal).

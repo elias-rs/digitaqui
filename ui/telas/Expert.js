@@ -96,6 +96,9 @@ export default class Expert extends Comum {
       this.zero()
     );
   }
+  doce() {
+    return false;
+  }
   cor() {
     return 'sobria';
   }

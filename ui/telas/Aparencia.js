@@ -1,5 +1,7 @@
 import { Peca } from '../nucleo/motor.js';
 import { ajusta, toca } from '../nucleo/som.js';
+import { infantilPadrao } from '../nucleo/infantil.js';
+import { perfil } from '../nucleo/loja.js';
 
 export default class Aparencia extends Peca {
   constructor(p) {
@@ -61,6 +63,15 @@ export default class Aparencia extends Peca {
         ['moreno', 'Pele morena', '#9C6543'],
         ['escuro', 'Pele escura', '#63402E']
       ].map(t => ({ nome: t[1], cor: t[2], on: a.tom === t[0], ir: () => m({ tom: t[0], maos: true }) })),
+      // Só aparece com um perfil aberto. No Expert não faz sentido
+      temPadrao: !!perfil.modo && perfil.modo !== 'expert',
+      padroes: [
+        [true, 'Infantil'],
+        [false, 'Básico']
+      ].map(t => ({ nome: t[1], on: infantilPadrao(a) === t[0], ir: () => m({ infantil: t[0] }) })),
+      padraoTxt: infantilPadrao(a)
+        ? 'Tudo abre com personagens, inclusive as 150 sessões do Básico.'
+        : 'As sessões abrem no visual comum. O Infantil continua na sua aba.',
       som: a.som !== false,
       volume: a.volume ?? 60,
       somTeclas: a.somTeclas !== false,

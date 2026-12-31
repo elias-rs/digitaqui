@@ -10,7 +10,6 @@ const CB = [
   ['#6BB0F0', '#A5D2FA'],
   ['#A48BEA', '#C9B9F5']
 ];
-const TOTALB = 34;
 export default class JogoBaloes extends Jogo {
   constructor(p) {
     super(p);
@@ -125,6 +124,9 @@ export default class JogoBaloes extends Jogo {
     this.zera();
   }
   zera() {
+    const N = this.N;
+    this.total = 22 + Math.round(N.forca * 20);
+    this.L = N.letras.length < 6 ? 'fjdksl' : N.letras;
     this.ceu.innerHTML = '';
     this.ar.innerHTML = '';
     this.bal = [];
@@ -139,7 +141,8 @@ export default class JogoBaloes extends Jogo {
   }
   novo(x, y) {
     const n = this.solto++,
-      L = n < 9 ? 'fjdksla' : n < 20 ? 'fjdkslaghei' : 'fjdkslagheirutonmcv',
+      // Começa pelas letras mais antigas e vai chegando às novas
+      L = this.L.slice(0, Math.max(5, Math.ceil(this.L.length * Math.min(1, 0.45 + n / 16)))),
       vivos = this.bal.filter(b => !b.fora).map(b => b.l),
       c = sorte(L.split('').filter(k => !vivos.includes(k)).length ? L.split('').filter(k => !vivos.includes(k)) : L.split('')),
       poc = n > 4 && n % 9 === 7,
@@ -168,7 +171,7 @@ export default class JogoBaloes extends Jogo {
       x: x ?? 150 + Math.random() * 980,
       y: y ?? 850,
       f: Math.random() * 6,
-      v: this.leve ? 40 : Math.min(92, 46 + n * 1.35),
+      v: this.leve ? 40 : Math.min(74 + this.N.forca * 44, 38 + this.N.forca * 22 + n * (0.8 + this.N.forca)),
       n
     };
     if (x === undefined)
@@ -211,8 +214,8 @@ export default class JogoBaloes extends Jogo {
     this.conta();
   }
   conta() {
-    this.setState({ prog: Math.min(1, this.feitos / TOTALB) });
-    if (this.feitos >= TOTALB && this.state.fase === 'jogo') this.encerra('Que festa bonita!');
+    this.setState({ prog: Math.min(1, this.feitos / this.total) });
+    if (this.feitos >= this.total && this.state.fase === 'jogo') this.encerra('Que festa bonita!');
   }
   perdeu() {
     if (this.state.fase === 'jogo') this.encerra('O vento levou os balões', true);
@@ -230,9 +233,9 @@ export default class JogoBaloes extends Jogo {
     if (F === 'jogo') {
       this.esp -= dt;
       const vivos = this.bal.filter(o => !o.fora).length;
-      if ((this.esp < 0 || !vivos) && this.solto - this.voou() < TOTALB + 30 && this.feitos + this.dar.length < TOTALB) {
+      if ((this.esp < 0 || !vivos) && this.solto - this.voou() < this.total + 30 && this.feitos + this.dar.length < this.total) {
         this.novo();
-        this.esp = Math.max(0.72, 1.75 - this.solto * 0.03);
+        this.esp = Math.max(1.05 - this.N.forca * 0.45, 2.1 - this.N.forca * 0.6 - this.solto * 0.03);
       }
     }
     this.bal.forEach(o => {

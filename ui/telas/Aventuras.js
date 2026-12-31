@@ -34,7 +34,7 @@ export default class Aventuras extends Comum {
         tem: s.f.includes(a.id),
         ir: () => {
           sessao.setItem('digitaqui-av', a.id);
-          sessao.setItem('digitaqui-crianca', '1');
+          sessao.setItem('digitaqui-sessao', JSON.stringify({ modo: 'infantil', tipo: 'aventura' }));
         }
       }))
     };
