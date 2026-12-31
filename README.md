@@ -5,6 +5,8 @@
 Programa livre para aprender a digitar com todos os dedos, para **Windows** e **Linux**.
 Feito em Rust, em português, sem anúncios e sem conta na internet.
 
+> Projeto vibecodado: feito com IA. [Saiba mais](#feito-com-ia).
+
 ![Trilha do modo Básico](docs/trilha.png)
 
 ## O que tem
@@ -67,6 +69,10 @@ cargo test --workspace
 | `pacotes` | Montagem dos pacotes de Linux e Windows |
 
 Quer ajudar? Veja [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Feito com IA
+
+**Este projeto foi vibecodado:** o código, os textos e os desenhos foram feitos com inteligência artificial (Claude, da Anthropic), a partir das ideias, das decisões e da direção de [elias-rs](https://github.com/elias-rs). O código passou por testes automáticos, mas não por uma revisão profissional. Se encontrar um erro, abra uma *issue*.
 
 ## Licença
 

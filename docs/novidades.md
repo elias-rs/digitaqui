@@ -25,3 +25,5 @@ Se você já tem a 0.1.2, é só apertar **Procurar atualização** na tela de e
 O Windows pode avisar que o programa é desconhecido, porque ele ainda não tem assinatura digital. O arquivo `SHA256SUMS.txt` serve para conferir o que você baixou.
 
 Se algo der errado, [conte aqui](https://github.com/elias-rs/digitaqui/issues).
+
+Este projeto foi vibecodado: feito com inteligência artificial (Claude), com direção de elias-rs.
