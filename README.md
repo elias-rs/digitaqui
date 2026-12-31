@@ -41,7 +41,7 @@ O apelido e o modo do perfil ficam visíveis na tela de entrada, então prefira 
 ## Limites desta versão
 
 - As telas usam o componente web do sistema. O executável é pequeno, mas no nosso teste no Linux o programa ocupou perto de 400 MB de memória, somando os processos do WebKitGTK.
-- Foi testado em um Linux virtual. Ainda faltam testes em computadores antigos de verdade e com turmas de alunos.
+- Foi testado em Linux e Windows 11 virtuais. Ainda faltam testes em computadores antigos de verdade e com turmas de alunos.
 - O executável do Windows não tem assinatura digital, e o sistema pode avisar que ele é desconhecido.
 
 ## Compilar

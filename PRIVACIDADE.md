@@ -8,7 +8,7 @@ O Dedilha não coleta dados. Não há conta, propaganda, estatística de uso nem
 - **Aparência da tela de entrada**, sem ligação com nenhum perfil.
 - **Pasta `janela`**, usada pelo componente web do sistema. Ele roda em modo anônimo.
 
-Os arquivos ficam em `~/.local/share/dedilha` no Linux e em `%LOCALAPPDATA%\Dedilha` no Windows. Para apagar um perfil, use “Apagar este perfil” na tela da senha. Desinstalar o programa não apaga os perfis.
+Os arquivos ficam em `~/.local/share/dedilha` no Linux e em `%LOCALAPPDATA%\Dedilha\data` no Windows. Para apagar um perfil, use “Apagar este perfil” na tela da senha. Desinstalar o programa não apaga os perfis.
 
 ## O que vai para a internet
 
