@@ -7,7 +7,7 @@ export class Jogo extends Comum {
   iniciaJogo(p) {
     let h = { quem: 'menina', pele: 'moreno' };
     try {
-      Object.assign(h, JSON.parse(loja.getItem('digitai-heroi') || '{}'));
+      Object.assign(h, JSON.parse(loja.getItem('digitaqui-heroi') || '{}'));
     } catch (e) {}
     this.campoEl = null;
     this.campo = el => {
@@ -166,27 +166,27 @@ export class Jogo extends Comum {
       const est = perdeu ? Math.min(2, Math.floor(s.prog * 3)) : prec >= 96 ? 5 : prec >= 88 ? 4 : prec >= 75 ? 3 : 2;
       let recorde = false;
       try {
-        const R = JSON.parse(loja.getItem('digitai-recordes') || '{}');
+        const R = JSON.parse(loja.getItem('digitaqui-recordes') || '{}');
         recorde = R[this.jogo] > 0 && total > R[this.jogo];
         if (!(R[this.jogo] >= total)) {
           R[this.jogo] = total;
-          loja.setItem('digitai-recordes', JSON.stringify(R));
+          loja.setItem('digitaqui-recordes', JSON.stringify(R));
         }
       } catch (e) {}
       treinou();
       if (est)
         try {
-          const E = JSON.parse(loja.getItem('digitai-estrelas') || '{}');
+          const E = JSON.parse(loja.getItem('digitaqui-estrelas') || '{}');
           if (!(E[this.jogo] >= est)) {
             E[this.jogo] = est;
-            loja.setItem('digitai-estrelas', JSON.stringify(E));
+            loja.setItem('digitaqui-estrelas', JSON.stringify(E));
           }
         } catch (e) {}
       return { fase: 'fim', tit, prox: '', msg: '', perdeu: !!perdeu, est, total, recorde };
     });
     if (!perdeu)
       try {
-        const k = 'digitai-jogos',
+        const k = 'digitaqui-jogos',
           f = JSON.parse(loja.getItem(k) || '[]');
         if (!f.includes(this.jogo)) loja.setItem(k, JSON.stringify(f.concat(this.jogo)));
       } catch (e) {}
@@ -195,7 +195,7 @@ export class Jogo extends Comum {
     const h = Object.assign({}, this.state.h, m);
     this.setState({ h });
     try {
-      loja.setItem('digitai-heroi', JSON.stringify(h));
+      loja.setItem('digitaqui-heroi', JSON.stringify(h));
     } catch (e) {}
     if (this.b) {
       this.b.veste(h);

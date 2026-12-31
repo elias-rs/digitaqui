@@ -1,6 +1,6 @@
 [package]
-name = "digitai-nucleo"
-description = "Perfis cifrados, detecção do computador e atualização do Digitaí"
+name = "digitaqui-nucleo"
+description = "Perfis cifrados, detecção do computador e atualização do Digitaqui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

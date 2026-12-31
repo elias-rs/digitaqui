@@ -4,9 +4,9 @@ fn main() {
     #[cfg(windows)]
     {
         let mut r = winresource::WindowsResource::new();
-        r.set_icon("../../icones/digitai.ico")
-            .set("ProductName", "Digitaí")
-            .set("FileDescription", "Digitaí")
+        r.set_icon("../../icones/digitaqui.ico")
+            .set("ProductName", "Digitaqui")
+            .set("FileDescription", "Digitaqui")
             .set("LegalCopyright", "Licença MIT");
         r.compile().expect("recursos do Windows");
     }

@@ -499,10 +499,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "digitai"
+name = "digitaqui"
 version = "0.1.0"
 dependencies = [
- "digitai-nucleo",
+ "digitaqui-nucleo",
  "directories",
  "image",
  "include_dir",
@@ -515,7 +515,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "digitai-nucleo"
+name = "digitaqui-nucleo"
 version = "0.1.0"
 dependencies = [
  "argon2",

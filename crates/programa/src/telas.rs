@@ -7,13 +7,13 @@ use wry::http::{header, Response, StatusCode};
 
 static UI: Dir<'static> = include_dir!("$CARGO_MANIFEST_DIR/../../ui");
 
-pub const ESQUEMA: &str = "digitai";
+pub const ESQUEMA: &str = "digitaqui";
 #[cfg(windows)]
-pub const INICIO: &str = "https://digitai.localhost/index.html";
+pub const INICIO: &str = "https://digitaqui.localhost/index.html";
 #[cfg(not(windows))]
-pub const INICIO: &str = "digitai://localhost/index.html";
+pub const INICIO: &str = "digitaqui://localhost/index.html";
 #[cfg(windows)]
-pub const FALTA: &str = "O Digitaí precisa do Microsoft Edge WebView2, que já vem no Windows 11 e na maioria dos computadores com Windows 10.";
+pub const FALTA: &str = "O Digitaqui precisa do Microsoft Edge WebView2, que já vem no Windows 11 e na maioria dos computadores com Windows 10.";
 #[cfg(not(windows))]
 pub const FALTA: &str = "Confira se o pacote WebKitGTK 4.1 está instalado.";
 
@@ -79,8 +79,8 @@ mod testes {
         for u in [
             "https://example.com/",
             "file:///etc/passwd",
-            "digitai://outro/",
-            "https://digitai.localhost.example.com/",
+            "digitaqui://outro/",
+            "https://digitaqui.localhost.example.com/",
             "about:blank",
         ] {
             assert!(!nossa(u), "{u}");

@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Digitaí
+Name=Digitaqui
 Comment=Aprenda a digitar com todos os dedos
-Exec=digitai
-Icon=digitai
+Exec=digitaqui
+Icon=digitaqui
 Terminal=false
 Categories=Education;
 Keywords=digitação;teclado;typing;
-StartupWMClass=digitai
+StartupWMClass=digitaqui

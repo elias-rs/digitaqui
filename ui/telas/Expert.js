@@ -58,12 +58,12 @@ export default class Expert extends Comum {
     this.el = null;
     let q = {};
     try {
-      q = JSON.parse(sessao.getItem('digitai-sessao')) || {};
+      q = JSON.parse(sessao.getItem('digitaqui-sessao')) || {};
     } catch (e) {}
     this.i = infoExpert(q.modo === 'expert' && q.n ? q.n : Math.min(150, ate('expert') + 1));
     this.esqIni = 'pt';
     try {
-      this.esqIni = loja.getItem('digitai-atalhos') === 'en' ? 'en' : 'pt';
+      this.esqIni = loja.getItem('digitaqui-atalhos') === 'en' ? 'en' : 'pt';
     } catch (e) {}
     this.setEl = el => {
       if (!el || this.el === el) return;
@@ -619,7 +619,7 @@ export default class Expert extends Comum {
               bt('Atalhos do Office ' + x[1].toLowerCase(), x[1], s.esq === x[0], () => {
                 this.setState({ esq: x[0] });
                 try {
-                  loja.setItem('digitai-atalhos', x[0]);
+                  loja.setItem('digitaqui-atalhos', x[0]);
                 } catch (e) {}
               })
             )

@@ -31,7 +31,7 @@ export default class Entrada extends Comum {
   }
   entra(p, dados, tela) {
     abre(p, dados);
-    sessao.removeItem('digitai-aba');
+    sessao.removeItem('digitaqui-aba');
     vai(tela || 'Trilha');
   }
   quem() {
@@ -110,10 +110,10 @@ export default class Entrada extends Comum {
       };
     return {
       ...this.valsAp(),
-      teclas: 'DIGITAÍ'.split('').map((l, i) => ({ l, c: 'tecla ' + ['f5', 'f4', 'f2e', 'f3', 'f2d', 'f4', 'f5'][i] })),
+      teclas: 'DIGITAQUI'.split('').map((l, i) => ({ l, c: 'tecla ' + ['f5', 'f4', 'f2e', 'f3', 'f2d', 'f4', 'f5', 'f2e', 'f3'][i] })),
       perfis,
       temPerfis: L.length > 0,
-      saudacao: L.length ? 'Quem vai digitar?' : 'Boas-vindas ao Digitaí',
+      saudacao: L.length ? 'Quem vai digitar?' : 'Boas-vindas ao Digitaqui',
       sel: perfis[s.sel] || {},
       foco: this.foco,
       erro: s.erro,

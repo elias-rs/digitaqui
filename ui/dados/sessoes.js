@@ -270,7 +270,7 @@ export const EXPERT = [
 ["Alta performance", "Vocabulário técnico", "Educação", "O plano prevê avaliação diagnóstica e recuperação paralela.", 62, 97],
 ["Alta performance", "Vocabulário técnico", "Palavras em inglês", "software, backup, feedback, layout, download", 62, 97],
 ["Alta performance", "Vocabulário técnico", "Trechos de código", "for (let i = 0; i < 10; i++) { total += i; }", 62, 97],
-["Alta performance", "Vocabulário técnico", "Comandos e caminhos", "cd projetos/digitai && cargo build --release", 63, 97],
+["Alta performance", "Vocabulário técnico", "Comandos e caminhos", "cd projetos/digitaqui && cargo build --release", 63, 97],
 ["Alta performance", "Vocabulário técnico", "Desafio multidisciplinar", "Quatro textos de áreas diferentes em 15 minutos.", 63, 97],
 ["Alta performance", "Transcrição", "Ler cinco palavras à frente", "O modelo rola antes de você terminar a linha.", 63, 97],
 ["Alta performance", "Transcrição", "Texto que desaparece", "Cada frase fica visível por 6 segundos.", 63, 97],

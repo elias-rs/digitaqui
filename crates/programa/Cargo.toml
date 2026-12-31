@@ -1,5 +1,5 @@
 [package]
-name = "digitai"
+name = "digitaqui"
 description = "Programa para aprender a digitar"
 version.workspace = true
 edition.workspace = true
@@ -8,7 +8,7 @@ repository.workspace = true
 publish.workspace = true
 
 [dependencies]
-digitai-nucleo = { path = "../nucleo" }
+digitaqui-nucleo = { path = "../nucleo" }
 directories = "6"
 include_dir = "0.7"
 image = { version = "0.25", default-features = false, features = ["png"] }

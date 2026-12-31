@@ -1,4 +1,4 @@
-//! A parte do Digitaí que não aparece na tela: guarda os perfis cifrados,
+//! A parte do Digitaqui que não aparece na tela: guarda os perfis cifrados,
 //! reconhece o computador e procura versões novas quando alguém pede.
 
 pub mod atualizador;

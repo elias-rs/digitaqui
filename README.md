@@ -1,6 +1,6 @@
-<img src="icones/digitai-128.png" alt="" width="96">
+<img src="icones/digitaqui-128.png" alt="" width="96">
 
-# Digitaí
+# Digitaqui
 
 Programa livre para aprender a digitar com todos os dedos, para **Windows** e **Linux**.
 Feito em Rust, em português, sem anúncios e sem conta na internet.
@@ -23,11 +23,11 @@ Feito em Rust, em português, sem anúncios e sem conta na internet.
 
 ## Instalar
 
-Baixe na [página de versões](https://github.com/elias-rs/digitai/releases/latest):
+Baixe na [página de versões](https://github.com/elias-rs/digitaqui/releases/latest):
 
-- **Windows 10 e 11 (64 bits):** `Digitai-…-Windows-instalador.exe`, ou o `avulso.exe`, que abre sem instalar. Usa o WebView2, que já vem no Windows 11 e na maioria dos computadores com Windows 10.
-- **Debian, Ubuntu e Mint:** `digitai_…_amd64.deb`.
-- **Outros Linux:** `Digitai-…-Linux.tar.gz`, com o `instalar.sh` dentro. Precisa do WebKitGTK 4.1.
+- **Windows 10 e 11 (64 bits):** `Digitaqui-…-Windows-instalador.exe`, ou o `avulso.exe`, que abre sem instalar. Usa o WebView2, que já vem no Windows 11 e na maioria dos computadores com Windows 10.
+- **Debian, Ubuntu e Mint:** `digitaqui_…_amd64.deb`.
+- **Outros Linux:** `Digitaqui-…-Linux.tar.gz`, com o `instalar.sh` dentro. Precisa do WebKitGTK 4.1.
 
 ## Privacidade e segurança
 
@@ -51,7 +51,7 @@ O apelido e o modo do perfil ficam visíveis na tela de entrada, então prefira 
 Precisa do [Rust](https://rustup.rs). No Debian ou Ubuntu, instale também `libwebkit2gtk-4.1-dev`.
 
 ```sh
-cargo run --release -p digitai
+cargo run --release -p digitaqui
 cargo test --workspace
 ```
 

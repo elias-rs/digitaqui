@@ -13,7 +13,7 @@ export default class Licao extends Comum {
     try {
       this.av = Math.max(
         0,
-        AV.findIndex(a => a.id === sessao.getItem('digitai-av'))
+        AV.findIndex(a => a.id === sessao.getItem('digitaqui-av'))
       );
     } catch (e) {}
     if (this.fixa >= 0) this.av = this.fixa;
@@ -23,7 +23,7 @@ export default class Licao extends Comum {
     };
     let q = {};
     try {
-      q = JSON.parse(sessao.getItem('digitai-sessao')) || {};
+      q = JSON.parse(sessao.getItem('digitaqui-sessao')) || {};
     } catch (e) {}
     this.modo = q.modo || 'basico';
     this.tipo = q.tipo || 'licao';
@@ -43,7 +43,7 @@ export default class Licao extends Comum {
           ? { n, foco: 'Reforço rápido', sub: 'As teclas em que você mais errou', meta: 20, min: 90 }
           : infoBasico(n);
     this.nPedido = q.n || n;
-    const k = sessao.getItem('digitai-crianca') === '1';
+    const k = sessao.getItem('digitaqui-crianca') === '1';
     this.bat = [];
     this.state = Object.assign(this.zero(), { k, foco: false, ap: this.lerAp(p) });
     if (!k) this.state.alvo = this.novoTexto();
@@ -98,11 +98,11 @@ export default class Licao extends Comum {
     n.total = total;
     n.recorde = false;
     try {
-      const R = JSON.parse(loja.getItem('digitai-recordes') || '{}');
+      const R = JSON.parse(loja.getItem('digitaqui-recordes') || '{}');
       n.recorde = R[ch] > 0 && total > R[ch];
       if (!(R[ch] >= total)) {
         R[ch] = total;
-        loja.setItem('digitai-recordes', JSON.stringify(R));
+        loja.setItem('digitaqui-recordes', JSON.stringify(R));
       }
     } catch (e) {}
   }
@@ -225,9 +225,9 @@ export default class Licao extends Comum {
     if (s.k) {
       treinou();
       try {
-        const f = JSON.parse(loja.getItem('digitai-figurinhas') || '[]'),
+        const f = JSON.parse(loja.getItem('digitaqui-figurinhas') || '[]'),
           id = AV[this.av].id;
-        if (!f.includes(id)) loja.setItem('digitai-figurinhas', JSON.stringify(f.concat(id)));
+        if (!f.includes(id)) loja.setItem('digitaqui-figurinhas', JSON.stringify(f.concat(id)));
       } catch (e) {}
     } else if (this.tipo === 'licao') {
       const r = conclui('basico', this.nPedido, { ppm, prec, est, inteiro: true });
@@ -342,7 +342,7 @@ export default class Licao extends Comum {
       proximaAv: () => {
         this.av = (this.av + 1) % AV.length;
         try {
-          sessao.setItem('digitai-av', AV[this.av].id);
+          sessao.setItem('digitaqui-av', AV[this.av].id);
         } catch (e) {}
         zerar({ alvo: this.sorteia(true, '') });
       },

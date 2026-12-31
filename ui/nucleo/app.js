@@ -22,10 +22,10 @@ const TELAS = [
   'JogoVitaminas',
   'JogoVagalumes'
 ];
-const onde = document.getElementById('digitai');
+const onde = document.getElementById('digitaqui');
 export function vai(nome, volta) {
-  sessao.setItem('digitai-volta', volta ? '1' : '0');
-  sessao.setItem('digitai-nav', Date.now());
+  sessao.setItem('digitaqui-volta', volta ? '1' : '0');
+  sessao.setItem('digitaqui-nav', Date.now());
   despeja();
   mostra(nome, {}, onde);
   window.scrollTo(0, 0);
@@ -86,5 +86,5 @@ async function comeca() {
 }
 comeca().catch(e => {
   console.error(e);
-  onde.textContent = 'O Digitaí não conseguiu abrir: ' + e.message;
+  onde.textContent = 'O Digitaqui não conseguiu abrir: ' + e.message;
 });

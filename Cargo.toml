@@ -6,7 +6,7 @@ members = ["crates/nucleo", "crates/programa"]
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/elias-rs/digitai"
+repository = "https://github.com/elias-rs/digitaqui"
 publish = false
 
 [profile.release]

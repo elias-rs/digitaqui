@@ -1,6 +1,6 @@
 # Privacidade
 
-O Digitaí não coleta dados. Não há conta, propaganda, estatística de uso nem envio de erros.
+O Digitaqui não coleta dados. Não há conta, propaganda, estatística de uso nem envio de erros.
 
 ## O que fica no computador
 
@@ -8,7 +8,7 @@ O Digitaí não coleta dados. Não há conta, propaganda, estatística de uso ne
 - **Aparência da tela de entrada**, sem ligação com nenhum perfil.
 - **Pasta `janela`**, usada pelo componente web do sistema. Ele roda em modo anônimo.
 
-Os arquivos ficam em `~/.local/share/digitai` no Linux e em `%LOCALAPPDATA%\Digitai\data` no Windows. Para apagar um perfil, use “Apagar este perfil” na tela da senha. Desinstalar o programa não apaga os perfis.
+Os arquivos ficam em `~/.local/share/digitaqui` no Linux e em `%LOCALAPPDATA%\Digitaqui\data` no Windows. Para apagar um perfil, use “Apagar este perfil” na tela da senha. Desinstalar o programa não apaga os perfis.
 
 ## O que vai para a internet
 

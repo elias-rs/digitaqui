@@ -14,11 +14,11 @@ export class Comum extends Peca {
       layout: maquina.layout
     };
     try {
-      Object.assign(a, JSON.parse(loja.getItem('digitai-aparencia') || '{}'));
+      Object.assign(a, JSON.parse(loja.getItem('digitaqui-aparencia') || '{}'));
     } catch (e) {}
     try {
-      this.volta = sessao.getItem('digitai-volta') === '1';
-      this.veio = Date.now() - Number(sessao.getItem('digitai-nav') || 0) < 6000;
+      this.volta = sessao.getItem('digitaqui-volta') === '1';
+      this.veio = Date.now() - Number(sessao.getItem('digitaqui-nav') || 0) < 6000;
     } catch (e) {}
     ['visual', 'tema', 'tom'].forEach(k => {
       if (p && p[k]) a[k] = p[k];
@@ -117,7 +117,7 @@ export class Comum extends Peca {
         }[n]
       });
       try {
-        loja.setItem('digitai-aparencia', JSON.stringify(ap));
+        loja.setItem('digitaqui-aparencia', JSON.stringify(ap));
       } catch (x) {}
     }
   }
@@ -134,15 +134,15 @@ export class Comum extends Peca {
         const ap = Object.assign({}, this.state.ap, m);
         this.setState({ ap, avisoLeve: !!m.fraco });
         try {
-          loja.setItem('digitai-aparencia', JSON.stringify(ap));
+          loja.setItem('digitaqui-aparencia', JSON.stringify(ap));
         } catch (e) {}
       },
       guarda: e => {
         try {
-          loja.setItem('digitai-aparencia', JSON.stringify(this.state.ap));
+          loja.setItem('digitaqui-aparencia', JSON.stringify(this.state.ap));
           const b = e && e.currentTarget;
-          sessao.setItem('digitai-nav', Date.now());
-          sessao.setItem('digitai-volta', b && /^(Voltar|Sair)/.test(b.getAttribute('aria-label') || b.textContent) ? '1' : '0');
+          sessao.setItem('digitaqui-nav', Date.now());
+          sessao.setItem('digitaqui-volta', b && /^(Voltar|Sair)/.test(b.getAttribute('aria-label') || b.textContent) ? '1' : '0');
         } catch (x) {}
       },
       pousa:
