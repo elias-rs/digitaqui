@@ -1262,9 +1262,11 @@ kbd {
 }
 .sobre {
   animation: some 0.2s;
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   background: light-dark(oklch(0.233 calc(0.028 * var(--s)) var(--h) / 0.26), #00000080);
   display: flex;
   justify-content: flex-end;

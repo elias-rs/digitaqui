@@ -97,3 +97,8 @@ body {
     background-image: url(capas/icone-escuro.svg);
   }
 }
+
+/* Volume: a parte cheia usa a cor principal */
+.volume {
+  --t: linear-gradient(90deg, oklch(0.88 calc(0.05 * var(--s)) var(--h)), oklch(0.72 calc(0.13 * var(--s)) var(--h)));
+}

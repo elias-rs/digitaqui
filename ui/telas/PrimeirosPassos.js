@@ -1,5 +1,6 @@
 import { sessao } from '../nucleo/loja.js';
 import { Comum } from '../nucleo/comum.js';
+import { toca, degrau } from '../nucleo/som.js';
 
 const TAREFAS = [
   null,
@@ -48,6 +49,7 @@ export default class PrimeirosPassos extends Comum {
   }
   vai(n) {
     this.mexeu = true;
+    if (n >= 5) toca('conclui', { daqui: 0.15 });
     this.setState({ n, i: 0, ruim: false });
     setTimeout(() => {
       if (this.el && TAREFAS[n]) this.el.focus({ preventScroll: true });
@@ -60,6 +62,8 @@ export default class PrimeirosPassos extends Comum {
     this.mexeu = true;
     const a = T[s.i],
       ok = code ? code === a : a === 'Space' ? ch === ' ' : a === 'Semicolon' ? 'ç;'.includes(ch) : a === 'Key' + ch.toUpperCase();
+    toca(ok ? 'acerto' : 'erro', { tom: ok ? degrau(s.i) : 0 });
+    if (ok && s.i + 1 === T.length) toca('sequencia', { daqui: 0.16 });
     this.setState(ok ? { i: s.i + 1, ruim: false } : { ruim: true, tr: (s.tr || 0) + 1 });
   }
   renderVals() {

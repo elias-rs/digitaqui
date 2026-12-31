@@ -3,6 +3,7 @@ import { infoBasico, textoBasico, textoFracas, textoTeste, nivelDoTeste } from '
 import { AV } from '../dados/aventuras.js';
 import { dedoDe } from '../nucleo/dedos.js';
 import { Comum } from '../nucleo/comum.js';
+import { toca, tecla, degrau } from '../nucleo/som.js';
 
 export default class Licao extends Comum {
   constructor(p) {
@@ -83,6 +84,7 @@ export default class Licao extends Comum {
   para() {
     clearInterval(this.t);
     if (!this.state.fim) {
+      if (!this.state.k) toca('parou');
       if (this.state.toques > 20) treinou();
       this.setState({ fim: true });
     }
@@ -157,6 +159,7 @@ export default class Licao extends Comum {
         this.bat.push({ t: Date.now() - s.ini, ok: false });
         contaTecla(c, false);
       }
+      toca('erro');
       this.setState({ toques: s.toques + 1, erros: s.erros + 1, ruim: true, por: Object.assign({}, s.por, { [c]: (s.por[c] || 0) + 1 }) });
       devolve();
       return;
@@ -191,7 +194,12 @@ export default class Licao extends Comum {
       n.por = por;
       n.ruim = e > 0;
       for (let i = s.txt.length; i < v.length; i++) contaTecla(alvo[i], v[i] === alvo[i]);
-    }
+      const q = this.temQ();
+      if (e) toca('erro');
+      else if (s.k) toca('acerto', { tom: degrau((q - 1) % 8) });
+      else tecla(v.slice(-1));
+      if (!e && q && q % 10 === 0) toca('sequencia', { vol: s.k ? 0.9 : 0.55 });
+    } else if (v.length < s.txt.length) toca('apaga');
     if (v === alvo || (I.semApagar && v.length >= alvo.length)) {
       n.agora = Date.now();
       n.acabou = v !== alvo;
@@ -233,8 +241,10 @@ export default class Licao extends Comum {
       const r = conclui('basico', this.nPedido, { ppm, prec, est, inteiro: true });
       n.recorde = r.bate;
       n.passou = r.ok;
+      toca(!r.ok ? 'quase' : r.bate ? 'recorde' : 'conclui');
     } else {
       treinou();
+      toca('conclui');
       if (this.tipo === 'teste') {
         n.nivel = nivelDoTeste(this.modo, ppm, prec);
         nivela(this.modo, n.nivel);

@@ -2,6 +2,7 @@ import { noPrograma } from '../nucleo/ponte.js';
 import { loja, sessao, conclui, ate, perfil } from '../nucleo/loja.js';
 import { infoExpert, documento, modeloLivre, comErros } from '../nucleo/licoes.js';
 import { Comum } from '../nucleo/comum.js';
+import { toca, tecla } from '../nucleo/som.js';
 
 const ESQ = {
   pt: {
@@ -104,6 +105,8 @@ export default class Expert extends Comum {
   formatar(c, v, porTecla) {
     if (!this.el) return;
     porTecla = porTecla || !!this.viaTecla;
+    // Pelo mouse, o próprio botão já faz o som
+    if (porTecla) toca('toque');
     this.el.focus();
     document.execCommand(c, false, v);
     this.sinc();
@@ -111,6 +114,8 @@ export default class Expert extends Comum {
     if (this.state.tam) this.ler();
   }
   atalho(e) {
+    this.ultima = e.key;
+    if (e.key === 'Enter' && !e.ctrlKey && !this.state.fim) toca('enter');
     if (this.i.semApagar && this.state.tipo < 0 && (e.key === 'Backspace' || e.key === 'Delete')) {
       e.preventDefault();
       return;
@@ -396,6 +401,9 @@ export default class Expert extends Comum {
         n.agora = n.ini;
         this.ligar();
       }
+      if (mis > s.mis) toca('erro');
+      else if (tam > s.tam) tecla(this.ultima);
+      else if (tam < s.tam) toca('apaga');
       if (tam > s.tam) {
         n.toques = s.toques + tam - s.tam;
         for (let i = s.tam; i < tam; i++) this.bat.push({ t: Date.now() - (n.ini ?? s.ini), ok: i < tam - 1 || mis <= s.mis });
@@ -445,8 +453,12 @@ export default class Expert extends Comum {
   componentDidUpdate() {
     const s = this.state;
     if (!s.fim) {
-      this.contou = false;
+      this.contou = this.tocou = false;
       return;
+    }
+    if (!this.tocou) {
+      this.tocou = true;
+      toca(s.termo || s.acabou ? 'conclui' : 'parou');
     }
     if (this.contou || s.tipo >= 0 || s.ini === null) return;
     this.contou = true;

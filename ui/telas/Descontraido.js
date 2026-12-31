@@ -1,6 +1,7 @@
 import { loja, treinou } from '../nucleo/loja.js';
 import { PALAVRAS } from '../dados/palavras.js';
 import { Comum } from '../nucleo/comum.js';
+import { toca, tecla } from '../nucleo/som.js';
 
 export default class Descontraido extends Comum {
   constructor(p) {
@@ -87,6 +88,7 @@ export default class Descontraido extends Comum {
       ag = tempo || Date.now(),
       ms = s.ini === null ? 0 : ag - s.ini,
       p = this.vel(ms);
+    toca(ms <= 4000 ? 'parou' : p > s.rec && s.rec > 0 ? 'recorde' : 'conclui');
     this.setState({
       fim: true,
       agora: s.ini === null ? 0 : ag,
@@ -138,6 +140,8 @@ export default class Descontraido extends Comum {
         return;
       }
       marca(c === w);
+      if (c === w) tecla(' ');
+      else toca('erro');
       this.el.value = '';
       n.hist = s.hist.concat(c);
       n.i = s.i + 1;
@@ -148,7 +152,11 @@ export default class Descontraido extends Comum {
     }
     v = v.slice(0, w.length + 6);
     if (this.el.value !== v) this.el.value = v;
-    if (v.length > s.cur.length) for (let k = s.cur.length; k < v.length; k++) marca(v[k] === w[k]);
+    if (v.length > s.cur.length) {
+      for (let k = s.cur.length; k < v.length; k++) marca(v[k] === w[k]);
+      if (w.startsWith(v) || v.slice(s.cur.length) === w.slice(s.cur.length, v.length)) tecla(v.slice(-1));
+      else toca('erro');
+    } else if (v.length < s.cur.length) toca('apaga');
     n.cur = v;
     this.setState(n);
     if (s.i === s.w.length - 1 && v === w) setTimeout(() => this.acaba(), 0);

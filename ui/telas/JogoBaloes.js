@@ -1,5 +1,6 @@
 import { cria, grupo, mistura, r1, sorte, semente, Boneco } from '../nucleo/desenho.js';
 import { Jogo } from '../nucleo/jogo.js';
+import { toca } from '../nucleo/som.js';
 
 const JOGO = 'baloes';
 const CB = [
@@ -185,6 +186,7 @@ export default class JogoBaloes extends Jogo {
     }
     a.fora = true;
     this.acerta();
+    toca('lanca', { vol: 0.7 });
     this.jogada = 0.3;
     const b = this.b;
     b.vira = a.x < b.x ? -1 : 1;
@@ -197,6 +199,7 @@ export default class JogoBaloes extends Jogo {
     });
   }
   estoura(o) {
+    toca('estouro', { tom: (Math.random() - 0.5) * 5 });
     o.g.remove();
     this.bal = this.bal.filter(b => b !== o);
     this.feitos++;

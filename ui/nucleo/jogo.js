@@ -1,6 +1,7 @@
 import { loja, treinou } from './loja.js';
 import { cria, r1, DEDO, corDedo, PELES } from './desenho.js';
 import { Comum } from './comum.js';
+import { toca, degrau } from './som.js';
 
 // Partes iguais em todos os minigames: vida, teclas, laço de desenho, começo e fim
 export class Jogo extends Comum {
@@ -120,15 +121,19 @@ export class Jogo extends Comum {
     this.tm = setTimeout(() => this.setState({ msg: '' }), 1700);
   }
   acerta(n) {
+    // A nota sobe com os acertos seguidos. No jogo dos vaga-lumes, cada um já tem a sua
+    if (!this.temNotas) toca('acerto', { tom: degrau(this.state.seg % 8) });
     this.setState(s => ({ toques: s.toques + 1, pontos: s.pontos + (n || 1), seg: s.seg + 1, melhor: Math.max(s.melhor, s.seg + 1) }));
   }
   fere(q) {
+    toca('dano');
     let v = Math.max(0, (this.vida ?? 100) - q);
     this.vida = v;
     this.setState(s => ({ vida: v, erros: s.erros + 1, toques: s.toques + 1, seg: 0, dor: (s.dor || 0) + 1 }));
     return v;
   }
   cura(q) {
+    toca('cura');
     this.vida = Math.min(100, (this.vida ?? 100) + q);
     this.setState(s => ({ vida: this.vida, pocoes: s.pocoes + 1 }));
   }
@@ -159,6 +164,7 @@ export class Jogo extends Comum {
     return true;
   }
   encerra(tit, perdeu) {
+    if (perdeu) toca('perdeu', { daqui: 0.15 });
     this.setState(s => {
       const prec = s.toques ? ((s.toques - s.erros) / s.toques) * 100 : 100,
         vida = Math.max(0, this.vida ?? 100),

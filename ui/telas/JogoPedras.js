@@ -1,5 +1,6 @@
 import { cria, grupo, poe, mistura, limita, r1, sorte, semente, Boneco } from '../nucleo/desenho.js';
 import { Jogo } from '../nucleo/jogo.js';
+import { toca } from '../nucleo/som.js';
 
 const JOGO = 'pedras';
 const CURTAS = [
@@ -431,7 +432,10 @@ export default class JogoPedras extends Jogo {
         b.alvo({ hy: 30, lean: -0.1, cab: 0.1, ax: 30, ay: 20, bx: -28, by: 22, ex: 26, ey: -6, dx: 36, dy: -4 }, 14);
         b.alt = -44 + Math.sin(T * 5) * 3;
       }
-      if (u - dt < 0.3 && u >= 0.3) this.gota(b.x, b.y + 20, 22);
+      if (u - dt < 0.3 && u >= 0.3) {
+        toca('agua');
+        this.gota(b.x, b.y + 20, 22);
+      }
       if (u > 2.1) {
         this.caiu = 0;
         const s = this.salvo;
@@ -469,10 +473,12 @@ export default class JogoPedras extends Jogo {
           b.alt = 0;
           s.no.vaf = 120;
           this.pos = s.no;
+          toca('gota');
           if (!s.no.fim) this.gota(s.no.x, s.no.y + 8, 9);
           this.onda1(s.no);
           if (s.no.bandeira) {
             this.salvo = s.no;
+            toca('sequencia');
             this.fala('Lugar seguro!');
             this.estrelinhas(this.L.pedras, s.no.x - 60, s.no.y - 80, 9, ['#F2B84B', '#FFE08A', '#F9A8C2']);
           }
@@ -496,6 +502,7 @@ export default class JogoPedras extends Jogo {
     } else if (this.fila.length) {
       const no = this.fila.shift(),
         topo = no.fim ? 0 : no.tipo === 'lirio' ? 0 : no.tipo === 'tronco' ? 10 : 15;
+      toca('pula');
       this.salto = { t: 0, de: { x: b.x }, dy: b.y, no, py: no.y - topo };
     } else if (this.state.fase === 'fim' && this.chegou) {
       b.festeja();

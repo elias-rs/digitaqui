@@ -15,6 +15,7 @@ Feito em Rust, em português, sem anúncios e sem conta na internet.
 - **Modo descontraído:** palavras soltas, sem acento nem pontuação.
 - **Primeiros passos** para quem nunca digitou, **teste de nível** para quem já digita e **reforço** das teclas mais erradas.
 - Reconhece o teclado (ABNT2, americano, americano internacional e português de Portugal).
+- **Som** em tudo: teclas, acertos, erros, botões, conclusões e jogos. O botão ao lado de Aparência silencia (ou **F8**), e dá para ajustar o volume ou desligar só o som das teclas.
 - Quatro visuais: Vidro, Líquido, Expressivo e **Leve**, que é escolhido sozinho em computadores modestos.
 
 | Lição | Expert |

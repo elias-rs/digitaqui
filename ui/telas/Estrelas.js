@@ -1,4 +1,5 @@
 import { Peca } from '../nucleo/motor.js';
+import { toca, degrau } from '../nucleo/som.js';
 
 export default class Estrelas extends Peca {
   constructor(p) {
@@ -7,6 +8,7 @@ export default class Estrelas extends Peca {
     this.pousa = el => {
       clearInterval(this.t);
       if (!el) return;
+      this.canta();
       if (this.props.leve || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
         this.setState({ f: 1 });
         return;
@@ -19,7 +21,16 @@ export default class Estrelas extends Peca {
       }, 33);
     };
   }
+  // Uma nota para cada estrela que cai no lugar, junto com a animação
+  canta() {
+    if (this.props.calado) return;
+    const n = this.props.n ?? 4;
+    this.notas = Array.from({ length: n }, (_, i) => setTimeout(() => toca('estrela', { tom: degrau(i) }), 330 + i * 190));
+    if (n >= 4 || this.props.recorde)
+      this.notas.push(setTimeout(() => toca(this.props.recorde ? 'recorde' : 'conclui', { vol: 0.8 }), 480 + n * 190));
+  }
   componentWillUnmount() {
+    (this.notas || []).forEach(clearTimeout);
     clearInterval(this.t);
   }
   renderVals() {

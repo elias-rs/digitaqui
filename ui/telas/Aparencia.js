@@ -1,4 +1,5 @@
 import { Peca } from '../nucleo/motor.js';
+import { ajusta, toca } from '../nucleo/som.js';
 
 export default class Aparencia extends Peca {
   constructor(p) {
@@ -60,6 +61,21 @@ export default class Aparencia extends Peca {
         ['moreno', 'Pele morena', '#9C6543'],
         ['escuro', 'Pele escura', '#63402E']
       ].map(t => ({ nome: t[1], cor: t[2], on: a.tom === t[0], ir: () => m({ tom: t[0], maos: true }) })),
+      som: a.som !== false,
+      volume: a.volume ?? 60,
+      somTeclas: a.somTeclas !== false,
+      trocarSom: () => {
+        const som = a.som === false;
+        m({ som });
+        ajusta(Object.assign({}, a, { som }));
+        toca('liga');
+      },
+      mudaV: e => {
+        const volume = Number(e.target.value);
+        m({ volume });
+        ajusta(Object.assign({}, a, { volume }));
+      },
+      trocarTeclas: () => m({ somTeclas: a.somTeclas === false }),
       guarda: () => {},
       teclado: { usint: 'EUA Internacional', us: 'EUA', pt: 'Português (Portugal)' }[a.layout] || 'ABNT2',
       maos: a.maos,

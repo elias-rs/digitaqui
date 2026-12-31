@@ -4,7 +4,7 @@
 <div class="tit"><h1>{{titulo}}</h1><p>{{sub}}</p></div>
 <dl class="nums"><div><dt>{{rotT}}</dt><dd>{{tempo}}</dd></div><div><dt>Palavras/min</dt><dd>{{ppm}}</dd></div><div><dt>Precisão</dt><dd>{{precisao}}%</dd></div></dl>
 <button type="button" class="chave" role="switch" aria-checked="{{crianca}}" onClick="{{trocarCrianca}}">Modo infantil</button>
-<button type="button" class="bolha" aria-label="Aparência" title="Aparência" onClick="{{abrirAp}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500A8.500 8.500 0 1 0 11 20c1.600 0 1.900-1 1.500-2-.5-1.300.3-2.500 1.700-2.500h1.600"></path><path d="M7.500 12h.01M9 8h.01M13 7h.01"></path><path d="M21 13.500l-4.500 4.500c-.8.800-.8 2-2.300 2.500 1.500.7 3.600.3 4.300-.6L22 15z"></path></svg></button>
+<button type="button" class="bolha som-b" aria-label="{{somRot}}" title="{{somRot}} (F8)" onClick="{{trocarSom}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4z"></path><path d="{{somD}}"></path></svg></button><button type="button" class="bolha" aria-label="Aparência e som" title="Aparência e som" onClick="{{abrirAp}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.500A8.500 8.500 0 1 0 11 20c1.600 0 1.900-1 1.500-2-.5-1.300.3-2.500 1.700-2.500h1.600"></path><path d="M7.500 12h.01M9 8h.01M13 7h.01"></path><path d="M21 13.500l-4.500 4.500c-.8.800-.8 2-2.300 2.500 1.500.7 3.600.3 4.300-.6L22 15z"></path></svg></button>
 <se value="{{digitando}}"><button type="button" class="pilula" onClick="{{encerrar}}">Encerrar</button></se>
 </header>
 <se value="{{temCena}}">

@@ -2,6 +2,7 @@ import { infoBasico } from '../nucleo/licoes.js';
 import { sessao, maquina } from '../nucleo/loja.js';
 import { DEDO, corDedo } from '../nucleo/desenho.js';
 import { Comum } from '../nucleo/comum.js';
+import { toca, degrau } from '../nucleo/som.js';
 
 export default class TeclaNova extends Comum {
   constructor(p) {
@@ -78,8 +79,14 @@ export default class TeclaNova extends Comum {
         const c = e.target.value.slice(-1).toLowerCase();
         e.target.value = '';
         if (acabou || !c.trim()) return;
-        if (c === l) ir(s.n + 1);
-        else this.setState({ ruim: true });
+        if (c === l) {
+          toca('acerto', { tom: degrau(s.n) });
+          if (s.n + 1 === S.length) toca('conclui', { daqui: 0.16 });
+          ir(s.n + 1);
+        } else {
+          toca('erro');
+          this.setState({ ruim: true });
+        }
       },
       anterior: () => ir(acabou ? 0 : s.n - 1),
       pular: () => ir(s.n + 1),

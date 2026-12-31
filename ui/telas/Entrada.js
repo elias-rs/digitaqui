@@ -2,6 +2,7 @@ import { api, noPrograma } from '../nucleo/ponte.js';
 import { maquina, abre, sessao } from '../nucleo/loja.js';
 import { vai } from '../nucleo/app.js';
 import { Comum } from '../nucleo/comum.js';
+import { toca } from '../nucleo/som.js';
 
 const MODOS = ['basico', 'basico', 'infantil', 'expert'],
   ROT = { basico: 'Básico', infantil: 'Infantil', expert: 'Expert' },
@@ -25,12 +26,14 @@ export default class Entrada extends Comum {
     try {
       await f();
     } catch (e) {
+      toca('erro');
       this.setState({ erro: e.message || String(e) });
     }
     this.setState({ ocupado: false });
   }
   entra(p, dados, tela) {
     abre(p, dados);
+    toca('sequencia');
     sessao.removeItem('digitaqui-aba');
     vai(tela || 'Trilha');
   }

@@ -1,5 +1,6 @@
 import { loja } from '../nucleo/loja.js';
 import { Comum } from '../nucleo/comum.js';
+import { toca } from '../nucleo/som.js';
 
 const NOMES = [
   ['abnt2', 'Português (Brasil, ABNT2)', 'Tem Ç e a tecla / ao lado do Shift direito'],
@@ -55,6 +56,13 @@ export default class TecladoDetectado extends Comum {
   }
   direta(e) {
     this.tecla(e);
+  }
+  // Um som para cada resposta do teste
+  componentDidUpdate() {
+    const s = this.state,
+      k = s.passo + s.msg;
+    if (s.msg && k !== this.ouviu) toca(s.ruim ? 'erro' : s.passo === 2 ? 'conclui' : 'acerto');
+    this.ouviu = k;
   }
   componentWillUnmount() {
     this.desligaTeclas();

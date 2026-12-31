@@ -1,6 +1,7 @@
 import { BICHOS } from '../nucleo/bichos.js';
 import { cria, grupo, mistura, limita, suave, r1, sorte } from '../nucleo/desenho.js';
 import { Jogo } from '../nucleo/jogo.js';
+import { toca } from '../nucleo/som.js';
 
 const JOGO = 'vitaminas';
 const FRUTAS = {
@@ -246,6 +247,7 @@ export default class JogoVitaminas extends Jogo {
     } else if (c === ' ') {
       if (this.caem.length) return;
       this.giro++;
+      toca('bate', { tom: this.giro * 0.7 });
       this.bate = 0.35;
       this.acerta();
       this.solta(
@@ -315,6 +317,7 @@ export default class JogoVitaminas extends Jogo {
       c.g.setAttribute('transform', 'translate(' + r1(x) + ' ' + r1(y) + ') rotate(' + r1(k * 260) + ')');
       if (k >= 1) {
         c.g.remove();
+        toca('ploc', { tom: this.i });
         grupo(this.dentro, FRUTAS[c.f][1], {
           transform: 'translate(' + ((this.i % 3) * 24 - 24) + ' ' + (-22 - this.i * 14) + ') scale(.8)'
         });
@@ -359,6 +362,7 @@ export default class JogoVitaminas extends Jogo {
       if (c.t > 1.15 && !c.ok) {
         c.ok = true;
         this.feliz = 1.1;
+        toca('sequencia');
         this.n++;
         this.setState({ prog: this.n / CLIENTES.length });
         this.fala(sorte(['Que delícia!', 'Geladinha!', 'Quero outra!']));

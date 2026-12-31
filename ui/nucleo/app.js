@@ -1,6 +1,7 @@
 import { registra, mostra } from './motor.js';
 import { api } from './ponte.js';
 import { maquina, sessao, despeja } from './loja.js';
+import { escuta } from './som.js';
 
 const TELAS = [
   'Aparencia',
@@ -47,6 +48,7 @@ document.addEventListener('click', e => {
   const nome = a.getAttribute('href').slice(1);
   if (TELAS.includes(nome)) vai(nome, /^(Voltar|Sair)/.test(a.getAttribute('aria-label') || a.textContent.trim()));
 });
+escuta();
 document.addEventListener('contextmenu', e => {
   if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault();
 });
@@ -57,6 +59,12 @@ window.addEventListener(
     if (e.key === 'F11') {
       e.preventDefault();
       api('telaCheia');
+    }
+    // F8 liga e desliga o som em qualquer tela
+    if (e.key === 'F8') {
+      e.preventDefault();
+      const b = document.querySelector('.som-b');
+      if (b && !e.repeat) b.click();
     }
     // Teclas do navegador que não fazem sentido em um programa
     if (

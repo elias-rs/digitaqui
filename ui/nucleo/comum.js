@@ -1,5 +1,6 @@
 import { loja, sessao, maquina } from './loja.js';
 import { Peca } from './motor.js';
+import { ajusta, toca } from './som.js';
 
 // O que todas as telas têm: aparência, teclado, foco e contas de resultado
 export class Comum extends Peca {
@@ -9,6 +10,9 @@ export class Comum extends Peca {
       tema: 'auto',
       tom: 'neutra',
       maos: true,
+      som: true,
+      somTeclas: true,
+      volume: 60,
       auto: true,
       fraco: maquina.fraco,
       layout: maquina.layout
@@ -124,11 +128,26 @@ export class Comum extends Peca {
   valsAp() {
     const s = this.state,
       a = s.ap;
+    ajusta(a);
     return {
       ap: a,
       ehDoce: !!(this.doce && this.doce()),
       apAberta: !!s.apAberta,
       abrirAp: () => this.setState({ apAberta: true }),
+      somRot: a.som ? 'Silenciar' : 'Ligar o som',
+      somD: a.som ? 'M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400' : 'M16 9.500l5 5M21 9.500l-5 5',
+      trocarSom: () => {
+        const ap = Object.assign({}, this.state.ap, { som: !this.state.ap.som });
+        this.setState({ ap });
+        ajusta(ap);
+        toca('liga');
+        try {
+          loja.setItem('digitaqui-aparencia', JSON.stringify(ap));
+        } catch (e) {}
+        // Quem estava digitando continua de onde parou
+        const c = this.alvoTecla ? this.alvoTecla() : null;
+        if (c) setTimeout(() => c.isConnected && c.focus({ preventScroll: true }), 0);
+      },
       fecharAp: () => this.setState({ apAberta: false }),
       mudarAp: m => {
         const ap = Object.assign({}, this.state.ap, m);

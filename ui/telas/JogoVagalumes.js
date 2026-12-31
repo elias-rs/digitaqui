@@ -1,5 +1,6 @@
 import { cria, grupo, suave, r1, sorte, semente, Boneco } from '../nucleo/desenho.js';
 import { Jogo } from '../nucleo/jogo.js';
+import { toca, degrau } from '../nucleo/som.js';
 
 const JOGO = 'vagalumes';
 const LET = ['a', 's', 'd', 'f', 'j', 'k', 'l'],
@@ -96,6 +97,7 @@ export default class JogoVagalumes extends Jogo {
     this.zera();
   }
   zera() {
+    this.temNotas = true;
     this.r = 0;
     this.pista = 0;
     this.modo = 'espera';
@@ -128,6 +130,8 @@ export default class JogoVagalumes extends Jogo {
   acende(l) {
     const v = this.vg.find(x => x.l === l);
     if (v) {
+      // Cada vaga-lume tem a sua nota: dá para lembrar a sequência também de ouvido
+      if (this.state.fase === 'jogo') toca('luz', { tom: degrau(this.vg.indexOf(v)) });
       v.brilho = 1;
       for (let i = 0; i < 5; i++)
         this.solta(
@@ -150,6 +154,7 @@ export default class JogoVagalumes extends Jogo {
       this.pos++;
       if (this.pos === this.seq.length) {
         this.r++;
+        toca('sequencia', { daqui: 0.3 });
         this.feliz = 1;
         this.setState({ prog: this.r / RODADAS.length });
         if (this.r % 2 === 0 && this.r < RODADAS.length) {
