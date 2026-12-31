@@ -1,6 +1,25 @@
-import { loja, sessao, perfil, ate, resumo, ritmo, teclasFracas, resultado, fecha } from '../nucleo/loja.js';
+import {
+  loja,
+  sessao,
+  perfil,
+  ate,
+  resumo,
+  ritmo,
+  teclasFracas,
+  resultado,
+  fecha,
+  ofensiva,
+  abriuLivre,
+  livre,
+  insignias
+} from '../nucleo/loja.js';
 import { infoBasico, infoExpert } from '../nucleo/licoes.js';
 import { MUNDOS } from '../dados/infantil.js';
+import { JOGOS } from '../dados/jogos.js';
+import { AV } from '../dados/aventuras.js';
+import { INSIGNIAS } from '../dados/insignias.js';
+import { pista, velocidade } from '../dados/semfreios.js';
+import { raioDe } from '../nucleo/festa.js';
 import { TOTAL, infoInfantil, telaInfantil, preparaInfantil, infantilPadrao } from '../nucleo/infantil.js';
 import { toca } from '../nucleo/som.js';
 import { vai } from '../nucleo/app.js';
@@ -44,6 +63,35 @@ export default class Trilha extends Comum {
     } catch (e) {}
     this.setState(Object.assign({ inf: id === 'infantil' }, this.onde(id === 'expert' ? 1 : 0)));
   }
+  // Sem freios: fica no alto depois de aberta; antes, no fim da trilha, mostrando quanto falta
+  valsLivre(modo) {
+    const aberta = abriuLivre(modo),
+      L = livre(modo),
+      n = L.ate + 1,
+      tot = modo === 'infantil' ? TOTAL : 150,
+      f = Math.min(tot, ate(modo)),
+      ir = k => {
+        sessao.setItem('digitaqui-livre', JSON.stringify({ modo, n: k }));
+        vai('SemFreios');
+      };
+    return {
+      livreA: aberta,
+      livreF: !aberta,
+      livreT: aberta ? 'Lição ' + n + ': ' + pista(n).nome : '',
+      livreS: aberta
+        ? pista(n).oq + '. Ritmo de ' + velocidade(modo, n) + ' palavras por minuto.'
+        : 'Da lição 151 em diante, sem fim. Abre quando você terminar as ' + tot + ' lições deste modo.',
+      livreQ: f + ' de ' + tot,
+      livreW: Math.round((f / tot) * 100) + '%',
+      livreIr: () => ir(n),
+      livreV: Array.from({ length: Math.min(6, L.ate - 150) }, (_, i) => {
+        const k = L.ate - i,
+          r = L.r[k];
+        return { t: k, r: 'Repetir a lição ' + k + (r ? ', melhor resultado ' + r.p + '%' : ''), p: r ? r.p + '%' : '', ir: () => ir(k) };
+      }).reverse(),
+      livreJa: L.ate > 150
+    };
+  }
   // A trilha das 50 lições
   valsInf() {
     const feitas = ate('infantil'),
@@ -51,7 +99,16 @@ export default class Trilha extends Comum {
       i = infoInfantil(n),
       R = this.state.inf ? k => resultado('infantil', k) : () => null,
       ir = k => vai(preparaInfantil(k));
+    const I = insignias(),
+      ganhas = INSIGNIAS.filter(x => I[x.id]).sort((a, b) => (I[a.id] < I[b.id] ? 1 : -1));
     return {
+      insQ: ganhas.length
+        ? ganhas.length + ' de ' + INSIGNIAS.length + ' na sua coleção'
+        : 'Ganhe nas lições, nas aventuras e nos minigames',
+      insU: ganhas
+        .slice(0, 5)
+        .concat(INSIGNIAS.filter(x => !I[x.id]).slice(0, Math.max(0, 5 - ganhas.length)))
+        .map(x => ({ rar: x.rar, arte: x.arte, tem: !!I[x.id] })),
       infN: n,
       infRot:
         feitas >= TOTAL
@@ -188,6 +245,7 @@ export default class Trilha extends Comum {
       ateN = ate(modo),
       i0 = s.m ? infoExpert(s.s) : infoBasico(s.s),
       R = resumo(),
+      O = ofensiva(),
       vel = ritmo(modo),
       fr = teclasFracas(3),
       G = resultado(modo, s.s);
@@ -227,7 +285,14 @@ export default class Trilha extends Comum {
       ritmo: vel ? vel + ' de ' + i0.meta : 'Meta de ' + i0.meta,
       ritmoW: Math.min(100, Math.round((vel / i0.meta) * 100)) + '%',
       reforco: fr.length ? 'Você mais errou: ' + fr.join(', ') : 'Aparece depois das primeiras lições',
-      dias: R.dias === 1 ? '1 dia seguido' : R.dias + ' dias seguidos',
+      dias: R.dias === 1 ? '1 dia' : R.dias + ' dias',
+      raioC: 'ganho raio-chip' + (O.hoje ? '' : O.fria ? ' frio' : ' apagado'),
+      raioT:
+        (R.dias === 1 ? '1 dia seguido' : R.dias + ' dias seguidos') +
+        (O.hoje ? '' : O.fria ? ', hoje está congelado' : ', treine hoje para continuar'),
+      raioF: raioDe(R.dias).c[1],
+      raioL: raioDe(R.dias).c[2],
+      ...this.valsLivre(s.inf ? 'infantil' : modo),
       estr: R.estrelas === 1 ? '1 estrela' : R.estrelas + ' estrelas',
       sair: () => fecha(),
       feitas: ateN,
@@ -244,20 +309,17 @@ export default class Trilha extends Comum {
       visita: s.inf && s.pf.modo !== 'infantil',
       titulo: s.inf ? (s.pf.modo === 'infantil' && s.pf.nome ? 'Oi, ' + s.pf.nome + '!' : 'Hora de brincar') : 'Sua trilha',
       subT: s.inf ? Math.min(TOTAL, ate('infantil')) + ' de ' + TOTAL + ' lições concluídas' : ateN + ' de 150 sessões concluídas',
-      figs: this.lista('digitaqui-figurinhas').length ? this.lista('digitaqui-figurinhas').length + ' de 6 figurinhas.' : '',
-      jogos: [
-        ['pedras', '#JogoPedras', 'Pedras do rio', 'Escreva palavras para pular as pedras'],
-        ['baloes', '#JogoBaloes', 'Festa dos balões', 'Ache a letra antes que o balão suba'],
-        ['vitaminas', '#JogoVitaminas', 'Vitaminas da Cacau', 'Escreva as frutas do pedido, sem pressa'],
-        ['vagalumes', '#JogoVagalumes', 'Noite dos vaga-lumes', 'Decore a ordem das luzes e repita']
-      ].map((j, i) => ({
+      figs: this.lista('digitaqui-figurinhas').length
+        ? this.lista('digitaqui-figurinhas').length + ' de ' + AV.length + ' figurinhas.'
+        : '',
+      jogos: JOGOS.map((j, i) => ({
         c: 'aventura jogo' + (i ? '' : ' maior'),
-        ir: j[1],
-        capa: 'capas/' + j[0] + '.webp',
-        nome: j[2],
-        txt: j[3],
-        d: i * 70 + 'ms',
-        feito: this.lista('digitaqui-jogos').includes(j[0])
+        ir: '#' + j.tela,
+        capa: 'capas/' + j.id + '.webp',
+        nome: j.nome,
+        txt: j.oq,
+        d: Math.min(i, 6) * 60 + 'ms',
+        feito: this.lista('digitaqui-jogos').includes(j.id)
       })),
       niveis: T.map((n, i) => ({
         nome: n[0],

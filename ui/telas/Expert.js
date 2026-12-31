@@ -443,6 +443,7 @@ export default class Expert extends Comum {
     this.t = setInterval(() => {
       const s = this.state,
         a = Date.now();
+      if (s.apAberta) return;
       if (s.limite && a - s.ini >= s.limite * 60000) {
         clearInterval(this.t);
         this.setState({ agora: s.ini + s.limite * 60000, fim: true, acabou: true });

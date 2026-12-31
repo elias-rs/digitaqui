@@ -1,10 +1,20 @@
 ## Novidades
 
-- **Atualização pelo próprio programa:** "Procurar atualização", na tela de entrada, agora baixa e instala a versão nova. No fim, é só apertar **Reiniciar agora**.
-- O arquivo baixado é conferido antes da troca. Se algo falhar, a versão atual continua funcionando.
-- Quem instalou pelo `.deb` precisa da senha do administrador, pedida pelo sistema.
+**Infantil**
+- **6 minigames novos:** Esconde-esconde na mata, Corrida do cerrado, Banda do brejo, Fotos do fundo do mar, A casa do João-de-barro e Oficina do Bip.
+- **Vitaminas da Cacau:** segure o espaço para bater. O próximo freguês só chega depois que o copo é servido. São 22 frutas e bem mais bichos.
+- **4 aventuras novas:** gelo, telhados, vale dos dinossauros e circo.
+- **59 insígnias** para colecionar: comuns, raras, épicas, lendárias e míticas.
+- **Música própria** em cada minigame e aventura, que muda com o nível.
 
-A partir da versão 0.1.2, as próximas chegam assim. **Para sair da 0.1.0 ou da 0.1.1, baixe esta pela última vez aqui embaixo** e instale por cima: os perfis e o progresso continuam.
+**Todos os modos**
+- **Sem freios:** lições sem fim, da 151 em diante, para quem terminou a trilha.
+- **Ofensiva:** dias seguidos de treino, com pontos para congelar fins de semana, feriados e férias.
+- **Tela de configurações** no lugar do painel que abria por cima.
+- **Sons próprios** para Básico e Expert, diferentes dos do Infantil.
+- Aviso de "Mais abaixo" quando a tela continua, e uma janela só por vez.
+
+Se você já tem a 0.1.2, é só apertar **Procurar atualização** na tela de entrada. Da 0.1.0 e da 0.1.1, baixe aqui embaixo e instale por cima. Os perfis e o progresso continuam.
 
 ## Como baixar
 

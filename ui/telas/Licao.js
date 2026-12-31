@@ -6,6 +6,7 @@ import { Comum } from '../nucleo/comum.js';
 import { toca, tecla, degrau } from '../nucleo/som.js';
 import {
   TOTAL,
+  nivelInfantil,
   infoInfantil,
   textoInfantil,
   textoAventura,
@@ -15,6 +16,9 @@ import {
   preparaInfantil
 } from '../nucleo/infantil.js';
 import { vai } from '../nucleo/app.js';
+import { tocaMusica, paraMusica } from '../nucleo/musica.js';
+import { premia } from '../nucleo/premios.js';
+import { logo } from '../nucleo/festa.js';
 
 export default class Licao extends Comum {
   constructor(p) {
@@ -115,15 +119,28 @@ export default class Licao extends Comum {
     while (t === atual && ++q < 5);
     return t;
   }
+  componentDidMount() {
+    super.componentDidMount();
+    this.trilha();
+  }
   componentWillUnmount() {
     this.desligaTeclas();
     clearInterval(this.t);
+    clearTimeout(this.td);
+    paraMusica();
+  }
+  // A trilha é a do personagem que abre a lição; o nível muda o arranjo
+  trilha() {
+    if (this.state.k && !this.state.fim)
+      tocaMusica(AV[this.av].id, ((this.modo === 'infantil' && this.nPedido ? this.nPedido : nivelInfantil()) - 1) / (TOTAL - 1));
+    else paraMusica(0.8);
   }
   para() {
     clearInterval(this.t);
     if (!this.state.fim) {
       if (!this.state.k) toca('parou');
-      if (this.state.toques > 20) treinou();
+      if (this.state.toques > 20) treinou(3);
+      paraMusica(0.8);
       this.setState({ fim: true });
     }
   }
@@ -211,6 +228,7 @@ export default class Licao extends Comum {
       this.t = setInterval(() => {
         const a = Date.now(),
           e = this.state;
+        if (e.apAberta) return;
         if (I.limite && a - e.ini >= I.limite * 1000) {
           this.termina({ agora: e.ini + I.limite * 1000, acabou: true }, e);
           return;
@@ -277,15 +295,17 @@ export default class Licao extends Comum {
           id = AV[this.cenario(txt.length)].id;
         if (!f.includes(id)) loja.setItem('digitaqui-figurinhas', JSON.stringify(f.concat(id)));
       } catch (e) {}
-    if (this.tipo === 'aventura') treinou();
+    let antes = null;
+    if (this.tipo === 'aventura') treinou(10);
     else if (this.tipo === 'licao') {
       const r = conclui(this.modo, this.nPedido, { ppm, prec, est, inteiro: true });
       n.recorde = r.bate;
       n.passou = r.ok;
+      antes = r.antes;
       // No Infantil, as estrelas já cantam o resultado
       if (!s.k) toca(!r.ok ? 'quase' : r.bate ? 'recorde' : 'conclui');
     } else {
-      treinou();
+      treinou(5);
       if (!s.k) toca('conclui');
       if (this.tipo === 'teste') {
         n.nivel = nivelDoTeste(this.modo, ppm, prec);
@@ -294,6 +314,18 @@ export default class Licao extends Comum {
       }
     }
     this.setState(n);
+    if (s.k) {
+      paraMusica(0.8);
+      premia({
+        ppm,
+        prec,
+        recorde: !!n.recorde,
+        seguidos: this.maior(),
+        vezes: this.tipo === 'licao' && prec >= this.i.min ? ppm / this.i.meta : 0,
+        virou: !!antes && n.passou && antes.q > 0 && !antes.ok
+      });
+      logo();
+    }
   }
   componentDidUpdate() {
     const a = this.state.fim ? null : document.querySelector('.licao .texto .at');
@@ -338,6 +370,7 @@ export default class Licao extends Comum {
       this.frase = -1;
       this.setState(Object.assign(this.zero(), extra || {}));
       if (this.campo.current) this.campo.current.value = '';
+      setTimeout(() => this.trilha(), 0);
       setTimeout(() => this.campo.current && this.campo.current.focus(), 60);
     };
     const mapa = Object.entries(s.por)
@@ -350,7 +383,7 @@ export default class Licao extends Comum {
       sub: I.sub || I.nivel + ', meta de ' + I.meta + ' palavras por minuto',
       metaT: 'meta de ' + I.meta,
       comTeclado: !I.semTeclado,
-      podeTrocar: this.modo !== 'infantil' && this.tipo !== 'aventura',
+      podeTrocar: perfil.modo === 'infantil' && this.modo !== 'infantil' && this.tipo !== 'aventura',
       livre: this.tipo === 'aventura',
       rotT: I.limite ? 'Restante' : 'Tempo',
       tempo: (x => Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'))(I.limite && !s.fim ? Math.max(0, I.limite - seg) : seg),

@@ -25,7 +25,7 @@ export default class Aventuras extends Comum {
       C = this.valsAp();
     return {
       ...C,
-      quantas: s.f.length ? s.f.length + ' de 6 figurinhas ganhas' : 'Ganhe uma figurinha ao terminar cada uma',
+      quantas: s.f.length ? s.f.length + ' de ' + AV.length + ' figurinhas ganhas' : 'Ganhe uma figurinha ao terminar cada uma',
       cartas: AV.map((a, i) => ({
         id: a.id,
         nome: a.nome,

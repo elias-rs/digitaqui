@@ -123,6 +123,7 @@ export default class Descontraido extends Comum {
       this.t = setInterval(() => {
         const e = this.state,
           a = Date.now();
+        if (e.apAberta) return;
         if (e.tipo === 'tempo' && a - e.ini >= e.q * 1000) this.acaba(e.ini + e.q * 1000);
         else this.setState({ agora: a });
       }, 200);

@@ -3,6 +3,10 @@ import { TOTAL, nivelDoJogo, telaInfantil, preparaInfantil } from './infantil.js
 import { cria, r1, DEDO, corDedo, PELES } from './desenho.js';
 import { Comum } from './comum.js';
 import { toca, degrau } from './som.js';
+import { tocaMusica, paraMusica } from './musica.js';
+import { premia } from './premios.js';
+import { logo } from './festa.js';
+import { JOGOS } from '../dados/jogos.js';
 
 // Partes iguais em todos os minigames: vida, teclas, laço de desenho, começo e fim
 export class Jogo extends Comum {
@@ -33,7 +37,8 @@ export class Jogo extends Comum {
       prox: '',
       msg: '',
       msgN: 0,
-      tec: false
+      tec: false,
+      barra: 0
     };
     this.palco = el => {
       if (el === this.svgPai) return;
@@ -65,9 +70,9 @@ export class Jogo extends Comum {
       let u = performance.now();
       const laco = n => {
         this.raf = requestAnimationFrame(laco);
-        const dt = Math.min(0.04, (n - u) / 1000);
+        const dt = Math.max(0, Math.min(0.04, (n - u) / 1000));
         u = n;
-        if (!this.visivel) return;
+        if (!this.visivel || this.state.apAberta) return;
         this.leve = this.state.ap.visual === 'leve' || this.calmo;
         this.T += dt;
         this.quadro(dt);
@@ -76,9 +81,24 @@ export class Jogo extends Comum {
       this.raf = requestAnimationFrame(laco);
     };
   }
+  componentDidMount() {
+    super.componentDidMount();
+    if (!this.semTrilha) tocaMusica(this.jogo, this.N.forca);
+  }
   componentWillUnmount() {
+    this.desligaTeclas();
+    clearTimeout(this.tm);
+    clearTimeout(this.tr);
+    paraMusica();
     cancelAnimationFrame(this.raf);
     if (this.olho) this.olho.disconnect();
+  }
+  doce() {
+    return true;
+  }
+  // O nome vem da lista de minigames, pela classe da tela
+  get jogo() {
+    return (this.__jogo ||= JOGOS.find(j => j.tela === this.constructor.name) || JOGOS[0]).id;
   }
   solta(pai, forma, at, o) {
     if (this.leve || this.parts.length > 140) return;
@@ -119,6 +139,20 @@ export class Jogo extends Comum {
       );
     }
   }
+  // Uma palavra que a criança já sabe escrever. No começo, viram grupinhos de letras. Não repete as últimas
+  palavra(min = 2, max = 12, primeira = '') {
+    const ok = p => p.length >= min && p.length <= max && !primeira.includes(p[0]) && !(this.ditas || []).includes(p),
+      P = this.N.palavras.filter(ok);
+    let p;
+    if (P.length > 5) p = P[Math.floor(Math.random() * P.length)];
+    else {
+      const L = [...this.N.letras].filter(c => !primeira.includes(c)),
+        q = Math.max(2, Math.min(3, max));
+      p = Array.from({ length: q }, () => L[Math.floor(Math.random() * L.length)]).join('');
+    }
+    this.ditas = (this.ditas || []).concat(p).slice(-24);
+    return p;
+  }
   fala(msg) {
     this.setState(s => ({ msg, msgN: s.msgN + 1 }));
     clearTimeout(this.tm);
@@ -143,8 +177,10 @@ export class Jogo extends Comum {
   }
   comeca() {
     this.vida = 100;
+    if (this.state.fase === 'fim' && !this.semTrilha) tocaMusica(this.jogo, this.N.forca);
     this.setState({
       fase: 'jogo',
+      barra: 0,
       perdeu: false,
       vida: 100,
       pontos: 0,
@@ -167,14 +203,22 @@ export class Jogo extends Comum {
     this.comeca();
     return true;
   }
-  encerra(tit, perdeu) {
+  encerra(tit, perdeu, extra) {
+    if (this.state.fase !== 'jogo' || this.acabando) return;
+    this.acabando = true;
     if (perdeu) toca('perdeu', { daqui: 0.15 });
+    paraMusica(0.9);
     this.setState(s => {
+      this.acabando = false;
       const prec = s.toques ? ((s.toques - s.erros) / s.toques) * 100 : 100,
         vida = Math.max(0, this.vida ?? 100),
         total = s.pontos * 10 + s.melhor * 5 + (perdeu ? 0 : Math.round(vida) * 3);
-      const est = perdeu ? Math.min(2, Math.floor(s.prog * 3)) : prec >= 96 ? 5 : prec >= 88 ? 4 : prec >= 75 ? 3 : 2;
-      let recorde = false;
+      const est = Math.min(
+        this.teto || 5,
+        perdeu ? Math.min(2, Math.floor(s.prog * 3)) : prec >= 96 ? 5 : prec >= 88 ? 4 : prec >= 75 ? 3 : 2
+      );
+      let recorde = false,
+        antes = null;
       try {
         const R = JSON.parse(loja.getItem('digitaqui-recordes') || '{}');
         recorde = R[this.jogo] > 0 && total > R[this.jogo];
@@ -184,8 +228,8 @@ export class Jogo extends Comum {
         }
       } catch (e) {}
       if (this.licao)
-        conclui('infantil', this.licao, { ppm: 0, prec: Math.round(prec), est: est > 4 ? 3 : est > 2 ? 2 : 1, inteiro: !perdeu });
-      else treinou();
+        antes = conclui('infantil', this.licao, { ppm: 0, prec: Math.round(prec), est: est > 4 ? 3 : est > 2 ? 2 : 1, inteiro: !perdeu });
+      else treinou(perdeu ? 3 : 8);
       if (est)
         try {
           const E = JSON.parse(loja.getItem('digitaqui-estrelas') || '{}');
@@ -194,7 +238,16 @@ export class Jogo extends Comum {
             loja.setItem('digitaqui-estrelas', JSON.stringify(E));
           }
         } catch (e) {}
-      return { fase: 'fim', tit, prox: '', msg: '', perdeu: !!perdeu, est, total, recorde };
+      this.fimE = {
+        prec,
+        recorde,
+        seguidos: s.melhor,
+        nivel: this.N.n,
+        inteira: !perdeu && vida >= 100 && !s.pocoes,
+        virou: !!antes && antes.ok && antes.antes.q > 0 && !antes.antes.ok,
+        ...extra
+      };
+      return { fase: 'fim', barra: 0, tit, prox: '', msg: '', perdeu: !!perdeu, est, total, recorde };
     });
     if (!perdeu)
       try {
@@ -202,6 +255,11 @@ export class Jogo extends Comum {
           f = JSON.parse(loja.getItem(k) || '[]');
         if (!f.includes(this.jogo)) loja.setItem(k, JSON.stringify(f.concat(this.jogo)));
       } catch (e) {}
+    // As insígnias esperam as estrelas terminarem de cair
+    setTimeout(() => {
+      premia(this.fimE);
+      logo(perdeu ? 900 : 2400);
+    }, 0);
   }
   heroi(m) {
     const h = Object.assign({}, this.state.h, m);
@@ -225,6 +283,10 @@ export class Jogo extends Comum {
     if (e.repeat) return;
     this.letra(e.key.toLowerCase());
   }
+  // Só os jogos em que se segura uma tecla usam
+  soltaTecla(e) {
+    if (this.largou) this.largou((e.key || '').toLowerCase());
+  }
   valsJogo(d) {
     const s = this.state,
       prec = s.toques ? Math.round(((s.toques - s.erros) / s.toques) * 100) : 100;
@@ -235,6 +297,12 @@ export class Jogo extends Comum {
       tecla: e => {
         if (s.fase === 'jogo') this.teclaJogo(e);
       },
+      soltou: e => this.soltaTecla(e),
+      saiuFoco: () => this.largou && this.largou(''),
+      temBarra: s.fase === 'jogo' && !!s.pede,
+      pede: s.pede || '',
+      barraW: Math.round((s.barra || 0) * 100) + '%',
+      comBarra: s.barra !== null && s.barra !== undefined && s.barra >= 0,
       digita: e => {
         const c = e.target.value.slice(-1).toLowerCase();
         e.target.value = '';
@@ -257,6 +325,7 @@ export class Jogo extends Comum {
       vidaW: s.vida + '%',
       vidaC: 'vida' + (s.vida <= 30 ? ' pouca' : s.vida <= 60 ? ' media' : '') + ' d' + ((s.dor || 0) % 2),
       vidaT: 'Vida: ' + Math.round(s.vida) + ' de 100',
+      jornC: 'cano jornada' + (this.semJornada ? ' oculta' : ''),
       progW: Math.round(s.prog * 100) + '%',
       pontos: s.pontos,
       temSeq: s.seg >= 8,
@@ -272,7 +341,7 @@ export class Jogo extends Comum {
         on: s.h.pele === k,
         ir: () => this.heroi({ pele: k })
       })),
-      temDica: s.fase === 'jogo' && !!s.prox,
+      temDica: s.fase === 'jogo' && !!s.prox && !s.pede,
       dicaL: s.prox === ' ' ? 'Espaço' : (s.prox || '').toUpperCase(),
       dicaC: 'cap ' + corDedo(s.prox),
       dicaD: DEDO[s.prox] || '',

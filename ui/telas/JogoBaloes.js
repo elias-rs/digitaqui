@@ -2,7 +2,6 @@ import { cria, grupo, mistura, r1, sorte, semente, Boneco } from '../nucleo/dese
 import { Jogo } from '../nucleo/jogo.js';
 import { toca } from '../nucleo/som.js';
 
-const JOGO = 'baloes';
 const CB = [
   ['#F58FA9', '#F9B7C8'],
   ['#F6B955', '#FFD78F'],
@@ -14,17 +13,6 @@ export default class JogoBaloes extends Jogo {
   constructor(p) {
     super(p);
     this.iniciaJogo(p);
-  }
-  componentWillUnmount() {
-    this.desligaTeclas();
-    cancelAnimationFrame(this.raf);
-    if (this.olho) this.olho.disconnect();
-  }
-  doce() {
-    return true;
-  }
-  get jogo() {
-    return JOGO;
   }
   cor() {
     return 'n1';

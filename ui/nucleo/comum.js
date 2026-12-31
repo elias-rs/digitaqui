@@ -1,6 +1,7 @@
 import { loja, sessao, maquina } from './loja.js';
 import { Peca } from './motor.js';
 import { ajusta, toca } from './som.js';
+import { ajustaMusica, pausaMusica } from './musica.js';
 import { infantilPadrao } from './infantil.js';
 
 // O que todas as telas têm: aparência, teclado, foco e contas de resultado
@@ -18,6 +19,8 @@ export class Comum extends Peca {
       som: true,
       somTeclas: true,
       volume: 60,
+      musica: true,
+      volMusica: 50,
       auto: true,
       fraco: maquina.fraco,
       layout: maquina.layout
@@ -67,7 +70,7 @@ export class Comum extends Peca {
     this.ouve = e => {
       if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
       if (this.state.apAberta) {
-        if (e.key === 'Escape') this.setState({ apAberta: false });
+        if (e.key === 'Escape') this.fechaAp();
         return;
       }
       if (this.state.ajuda) return;
@@ -104,6 +107,26 @@ export class Comum extends Peca {
     if (this.ouve) window.removeEventListener('keydown', this.ouve, true);
     this.ouve = null;
   }
+  // A tela de configurações abre por cima: o que estava em andamento fica parado, esperando
+  abreAp() {
+    this.tAp = Date.now();
+    pausaMusica(true);
+    this.setState({ apAberta: true });
+  }
+  fechaAp() {
+    if (!this.state.apAberta) return;
+    if (this.retoma) this.retoma(Date.now() - this.tAp);
+    pausaMusica(false);
+    this.setState({ apAberta: false });
+    setTimeout(() => {
+      const c = this.alvoTecla ? this.alvoTecla() : null;
+      if (c && c.isConnected) c.focus({ preventScroll: true });
+    }, 30);
+  }
+  // O relógio da atividade não anda enquanto as configurações estão abertas
+  retoma(ms) {
+    if (this.state.ini && !this.state.fim) this.setState(s => ({ ini: s.ini + ms }));
+  }
   detecta(e) {
     const l = this.state.ap.layout,
       k = (e.key || '').toLowerCase();
@@ -133,18 +156,20 @@ export class Comum extends Peca {
   valsAp() {
     const s = this.state,
       a = s.ap;
-    ajusta(a);
+    ajusta(a, !!this.doce());
+    ajustaMusica(a);
     return {
       ap: a,
       ehDoce: !!this.doce(),
       apAberta: !!s.apAberta,
-      abrirAp: () => this.setState({ apAberta: true }),
+      abrirAp: () => this.abreAp(),
       somRot: a.som ? 'Silenciar' : 'Ligar o som',
       somD: a.som ? 'M15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400' : 'M16 9.500l5 5M21 9.500l-5 5',
       trocarSom: () => {
         const ap = Object.assign({}, this.state.ap, { som: !this.state.ap.som });
         this.setState({ ap });
         ajusta(ap);
+        ajustaMusica(ap);
         toca('liga');
         try {
           loja.setItem('digitaqui-aparencia', JSON.stringify(ap));
@@ -153,7 +178,7 @@ export class Comum extends Peca {
         const c = this.alvoTecla ? this.alvoTecla() : null;
         if (c) setTimeout(() => c.isConnected && c.focus({ preventScroll: true }), 0);
       },
-      fecharAp: () => this.setState({ apAberta: false }),
+      fecharAp: () => this.fechaAp(),
       mudarAp: m => {
         const ap = Object.assign({}, this.state.ap, m);
         this.setState({ ap, avisoLeve: !!m.fraco });

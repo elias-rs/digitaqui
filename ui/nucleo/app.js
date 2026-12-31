@@ -2,9 +2,13 @@ import { registra, mostra } from './motor.js';
 import { api } from './ponte.js';
 import { maquina, sessao, despeja } from './loja.js';
 import { escuta } from './som.js';
+import { festaAberta, fechaFesta, mudouDeTela } from './festa.js';
+import { vigia } from './mais.js';
+import { JOGOS } from '../dados/jogos.js';
 
 const TELAS = [
-  'Aparencia',
+  'Configuracoes',
+  'Insignia',
   'Teclado',
   'Grafico',
   'Estrelas',
@@ -18,10 +22,10 @@ const TELAS = [
   'PrimeirosPassos',
   'TecladoDetectado',
   'Aventuras',
-  'JogoPedras',
-  'JogoBaloes',
-  'JogoVitaminas',
-  'JogoVagalumes'
+  'Insignias',
+  'Ofensiva',
+  'SemFreios',
+  ...JOGOS.map(j => j.tela)
 ];
 const onde = document.getElementById('digitaqui');
 export function vai(nome, volta) {
@@ -30,6 +34,7 @@ export function vai(nome, volta) {
   despeja();
   mostra(nome, {}, onde);
   window.scrollTo(0, 0);
+  mudouDeTela();
 }
 // Ao fechar a janela, grava antes de sair
 window.__fecha = () => {
@@ -49,6 +54,7 @@ document.addEventListener('click', e => {
   if (TELAS.includes(nome)) vai(nome, /^(Voltar|Sair)/.test(a.getAttribute('aria-label') || a.textContent.trim()));
 });
 escuta();
+vigia();
 document.addEventListener('contextmenu', e => {
   if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault();
 });
@@ -56,6 +62,13 @@ document.addEventListener('dragstart', e => e.preventDefault());
 window.addEventListener(
   'keydown',
   e => {
+    // Comemoração aberta: a tecla só fecha o cartaz
+    if (festaAberta() && !e.ctrlKey && !e.altKey && !e.metaKey && !/^F\d/.test(e.key)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat && e.key !== 'Tab') fechaFesta();
+      return;
+    }
     if (e.key === 'F11') {
       e.preventDefault();
       api('telaCheia');
@@ -83,7 +96,10 @@ async function comeca() {
   const [i] = await Promise.all([
     api('inicio'),
     ...TELAS.map(async n => {
-      const [m, h] = await Promise.all([import(`../telas/${n}.js`), fetch(`telas/${n}.html`).then(r => r.text())]);
+      const [m, h] = await Promise.all([
+        import(`../telas/${n}.js`),
+        fetch(`telas/${n.startsWith('Jogo') ? 'Jogo' : n}.html`).then(r => r.text())
+      ]);
       registra(n, m.default, h);
     })
   ]);

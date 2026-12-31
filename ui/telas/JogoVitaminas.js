@@ -1,75 +1,19 @@
 import { BICHOS } from '../nucleo/bichos.js';
 import { cria, grupo, mistura, limita, suave, r1, sorte } from '../nucleo/desenho.js';
 import { Jogo } from '../nucleo/jogo.js';
+import { Bicho } from '../nucleo/elenco.js';
+import { FRUTAS } from '../dados/frutas.js';
 import { toca } from '../nucleo/som.js';
 
-const JOGO = 'vitaminas';
-const FRUTAS = {
-  banana: [
-    '#FFE08A',
-    '<path d="M-26 -14 C-22 14 4 26 28 12 C22 30 -26 32 -34 -10Z" fill="#FFD45E"/><path d="M-32 -10 l-2 -9 7 -1 1 8Z" fill="#A5714A"/>'
-  ],
-  manga: [
-    '#FFC266',
-    '<path d="M-24 6 C-26 -18 0 -28 18 -18 C34 -6 26 22 4 26 C-12 28 -22 20 -24 6Z" fill="#FFB347"/><path d="M8 -20 C26 -14 28 10 16 20 C30 8 30 -12 8 -20Z" fill="#F58A6B"/><path d="M4 -22 q4 -12 16 -12 q-2 12 -16 12Z" fill="#63BE86"/>'
-  ],
-  uva: [
-    '#B9A0EE',
-    '<g fill="#9C82DE"><circle cx="-14" cy="-8" r="10"/><circle cx="4" cy="-10" r="10"/><circle cx="18" cy="-4" r="9"/><circle cx="-6" cy="7" r="10"/><circle cx="11" cy="9" r="10"/><circle cx="2" cy="22" r="9"/></g><g fill="#C9B9F5"><circle cx="-17" cy="-11" r="3"/><circle cx="1" cy="-13" r="3"/><circle cx="-9" cy="4" r="3"/></g><path d="M4 -18 v-12" stroke="#A5714A" stroke-width="4" stroke-linecap="round"/>'
-  ],
-  coco: [
-    '#FBF3E4',
-    '<circle r="25" fill="#A5714A"/><circle cx="2" cy="1" r="19" fill="#FFFDF6"/><circle cx="3" cy="2" r="11" fill="#E8F3F6"/>'
-  ],
-  morango: [
-    '#F9A0AE',
-    '<path d="M0 28 C-26 12 -28 -14 -10 -16 Q0 -20 10 -16 C28 -14 26 12 0 28Z" fill="#F06A7E"/><g fill="#FFE08A"><circle cx="-9" cy="-3" r="2"/><circle cx="8" cy="-3" r="2"/><circle cx="0" cy="6" r="2"/><circle cx="-6" cy="14" r="2"/><circle cx="8" cy="12" r="2"/></g><path d="M-16 -16 L-6 -24 L0 -30 L6 -24 L16 -16 Q0 -8 -16 -16Z" fill="#63BE86"/>'
-  ],
-  caju: [
-    '#FFB38A',
-    '<path d="M-16 -20 C-28 0 -20 18 0 18 C20 18 28 0 16 -20 Q0 -28 -16 -20Z" fill="#F98C5C"/><path d="M-6 18 C-14 32 8 36 12 22 Q6 26 6 18Z" fill="#8F8579"/><path d="M-10 -14 q-6 8 -4 18" fill="none" stroke="#FFD0B5" stroke-width="4" stroke-linecap="round"/>'
-  ],
-  laranja: [
-    '#FFC583',
-    '<circle r="25" fill="#FFA94D"/><path d="M-14 -12 q6 -8 14 -8" fill="none" stroke="#FFD9A8" stroke-width="5" stroke-linecap="round"/><path d="M0 -24 q4 -12 18 -10 q-4 12 -18 10Z" fill="#63BE86"/>'
-  ],
-  abacate: [
-    '#CFE59A',
-    '<path d="M0 -30 C16 -28 14 -8 22 4 C32 26 -32 26 -22 4 C-14 -8 -16 -28 0 -30Z" fill="#6FA85A"/><path d="M0 -22 C10 -20 9 -4 15 6 C20 20 -20 20 -15 6 C-9 -4 -10 -20 0 -22Z" fill="#DDEFA8"/><circle cy="7" r="9" fill="#A5714A"/>'
-  ],
-  goiaba: [
-    '#F9A9B8',
-    '<circle r="25" fill="#A9D67C"/><circle r="19" fill="#F78FA3"/><g fill="#FFE3D0"><circle cx="-7" cy="-4" r="2.500"/><circle cx="6" cy="-6" r="2.500"/><circle cx="0" cy="6" r="2.500"/><circle cx="9" cy="5" r="2.500"/><circle cx="-9" cy="6" r="2.500"/></g>'
-  ],
-  melancia: [
-    '#F9939B',
-    '<path d="M-32 -10 A32 32 0 0 0 32 -10Z" fill="#5FB573"/><path d="M-26 -10 A26 26 0 0 0 26 -10Z" fill="#FDF6E3"/><path d="M-23 -10 A23 23 0 0 0 23 -10Z" fill="#F76C7C"/><g fill="#4A3A3A"><ellipse cx="-10" cy="-3" rx="2" ry="3"/><ellipse cx="0" cy="3" rx="2" ry="3"/><ellipse cx="10" cy="-3" rx="2" ry="3"/></g>'
-  ]
-};
-const CLIENTES = [
-    ['tito', 'Tito'],
-    ['marina', 'Marina'],
-    ['joca', 'Joca'],
-    ['tito', 'Tito'],
-    ['marina', 'Marina'],
-    ['joca', 'Joca']
-  ],
-  GIROS = 6;
+// Fregueses da lanchonete. A ordem é sorteada, e quem espera fica na fila, olhando
+const FREGUESES = ['pitanga', 'bento', 'teo', 'lele', 'guara', 'nina', 'mimi', 'bia', 'duda', 'jaca', 'olivia', 'rita', 'espinho', 'joao'],
+  PEDIDOS = 6,
+  COPO = [742, 560];
+const VIVAS = ['Que delícia!', 'Geladinha!', 'Quero outra!', 'Hum, docinha!', 'A melhor da mata!'];
 export default class JogoVitaminas extends Jogo {
   constructor(p) {
     super(p);
     this.iniciaJogo(p);
-  }
-  componentWillUnmount() {
-    this.desligaTeclas();
-    cancelAnimationFrame(this.raf);
-    if (this.olho) this.olho.disconnect();
-  }
-  doce() {
-    return true;
-  }
-  get jogo() {
-    return JOGO;
   }
   cor() {
     return 'n2';
@@ -109,6 +53,12 @@ export default class JogoVitaminas extends Jogo {
     h +=
       '<path d="M676 330 q-10 -46 10 -58 q22 12 10 58Z" fill="#7CC796"/><rect x="664" y="312" width="44" height="20" rx="5" fill="#E89A72"/><path d="M880 330 v-44 h58 v44Z" fill="#fff"/><path d="M892 298 h34 M892 312 h22" stroke="#F2B84B" stroke-width="5" stroke-linecap="round"/></g>';
     grupo(S, h);
+    this.fila = cria(S, 'g');
+    // A Tuca acompanha tudo da janela
+    this.tuca = new Bicho(cria(S, 'g'), 'tuca', { esc: 0.86 });
+    this.tuca.x = 142;
+    this.tuca.y = 452;
+    grupo(S, '<rect x="62" y="444" width="486" height="16" rx="8" fill="#fff"/>');
     this.cli = cria(S, 'g');
     this.cacau = grupo(
       S,
@@ -121,11 +71,28 @@ export default class JogoVitaminas extends Jogo {
       '<path d="M0 560 H1280 V760 H0Z" fill="#E9B98A"/><path d="M0 548 H1280 V582 H0Z" fill="#F8D7B0"/>' +
         Array.from({ length: 9 }, (_, i) => '<path d="M' + (i * 150 + 40) + ' 600 V760" stroke="#D9A472" stroke-width="5"/>').join('')
     );
+    this.trilhaF = cria(S, 'g');
+    this.formigas = Array.from({ length: 6 }, (_, i) => ({
+      x: -40 - i * 62,
+      g: grupo(
+        this.trilhaF,
+        '<path class="pf" d="M-8 0 l-4 8 M0 0 v8 M8 0 l4 8" stroke="#5A3B2E" stroke-width="2.500" stroke-linecap="round"/><ellipse cx="-10" cy="-3" rx="8" ry="6" fill="#6B4636"/><circle cx="1" cy="-3" r="5" fill="#6B4636"/><circle cx="11" cy="-5" r="6.500" fill="#6B4636"/><circle cx="13" cy="-6" r="1.500" fill="#fff"/><path d="M13 -11 q3 -6 7 -6" fill="none" stroke="#5A3B2E" stroke-width="2" stroke-linecap="round"/>' +
+          (i % 2
+            ? '<rect x="-13" y="-21" width="15" height="12" rx="3" fill="#fff"/>'
+            : '<path d="M-14 -10 q8 -16 18 -2Z" fill="#7CC796"/>')
+      )
+    }));
+    // O Nico passa as frutas para o copo do liquidificador
+    this.nico = new Bicho(cria(S, 'g'), 'nico', { esc: 0.98 });
+    this.nico.x = 118;
+    this.nico.y = 604;
+    this.fio = cria(S, 'path', { fill: 'none', 'stroke-width': 13, 'stroke-linecap': 'round', opacity: 0 });
     this.copoG = cria(S, 'g');
     this.jarro = cria(S, 'g', { transform: 'translate(560 548)' });
+    grupo(this.jarro, '<path d="M-44 0 H44 L54 44 H-54Z" fill="#F07A97"/><circle cy="22" r="9" fill="#fff"/>');
     this.jarroI = grupo(
       this.jarro,
-      '<path d="M-44 0 H44 L54 44 H-54Z" fill="#F07A97"/><circle cy="22" r="9" fill="#fff"/><g clip-path="url(#' +
+      '<g clip-path="url(#' +
         id +
         'j)"><rect class="liq" x="-60" y="0" width="120" height="130" fill="#FBC4D2"/></g><g class="dentro" clip-path="url(#' +
         id +
@@ -140,67 +107,73 @@ export default class JogoVitaminas extends Jogo {
   zera() {
     this.n = 0;
     this.caem = [];
-    this.cacauF = '';
-    this.susto = 0;
     this.bate = 0;
+    this.segura = false;
     this.cli.innerHTML = '';
+    this.fila.innerHTML = '';
     this.copoG.innerHTML = '';
-    this.quem = null;
-    this.sai = null;
+    this.saindo = [];
+    const L = FREGUESES.slice().sort(() => Math.random() - 0.5);
+    this.espera = L.slice(0, PEDIDOS).map((id, i) => {
+      const b = new Bicho(this.fila, id, { esc: 1.42 });
+      b.x = 1300 + i * 170;
+      b.y = 668;
+      b.vira = -1;
+      return b;
+    });
     this.novoPedido();
   }
   novoPedido() {
-    // Só entram frutas que a criança já consegue escrever
+    // Só entram frutas que a criança já consegue escrever; as compridas chegam com o nível
     const F = Object.keys(FRUTAS),
-      sabe = F.filter(f => [...f].every(c => this.N.letras.includes(c))),
-      k = sabe.length > 5 ? sabe : F,
+      sabe = F.filter(f => [...f].every(c => this.N.letras.includes(c)) && f.length <= 5 + this.N.forca * 8),
+      k = sabe.length > 5 ? sabe : F.filter(f => f.length < 6),
       nf = this.n < 2 && this.N.forca < 0.7 ? 2 : 3,
       L = [];
+    this.vistas = (this.vistas || []).slice(-Math.min(12, k.length - nf - 1));
     while (L.length < nf) {
       const f = sorte(k);
-      if (!L.includes(f) && !(this.ult || []).includes(f)) L.push(f);
+      if (!L.includes(f) && !this.vistas.includes(f)) L.push(f);
     }
-    this.ult = L;
+    this.vistas.push(...L);
     this.lista = L;
     this.i = 0;
     this.d = '';
-    this.giro = 0;
+    this.mix = 0;
     this.nivel = 0;
+    this.modo = 'pede';
     this.dentro.innerHTML = '';
-    this.copo = null;
-    const [b] = CLIENTES[this.n % CLIENTES.length];
-    this.quem = { b, x: 1420, g: grupo(this.cli, this.bicho(b)) };
+    this.copoG.innerHTML = '';
+    const b = this.espera.shift();
+    this.cli.appendChild(b.g);
+    this.quem = b;
     this.mostra(true);
   }
-  bicho(b) {
-    return b === 'joca'
-      ? '<g transform="translate(-300 60) scale(1.9)"><path d="M184 230 Q184 172 226 170 Q268 172 268 230Z" fill="#7E9BD0"/><path d="M216 172 L226 190 L236 172Z" fill="#fff"/>' +
-          BICHOS.joca +
-          '</g>'
-      : b === 'marina'
-        ? '<g transform="translate(-10 226) scale(-1.7 1.7) translate(-150 0)">' + BICHOS.marina + '</g>'
-        : '<g transform="translate(0 120) scale(-1.750 1.750) translate(-150 0)">' + BICHOS.tito + '</g>';
-  }
   mostra(novo) {
-    const w = 330;
+    const w = this.lista.reduce((a, f) => a + Math.max(120, f.length * 15.5 + 26), 0);
     let h =
-      '<g' +
-      (novo ? ' class="surge"' : '') +
-      '><path d="M' +
-      (w - 70) +
-      ' 128 L' +
-      (w - 30) +
-      ' 164 L' +
-      (w - 28) +
-      ' 120Z" fill="#fff"/><rect width="' +
-      w +
-      '" height="136" rx="26" fill="#fff"/>';
-    const n = this.lista.length,
-      q = w / (n + (n < 3 ? 0 : 0));
+        '<g' +
+        (novo ? ' class="surge"' : '') +
+        '><path d="M' +
+        (w - 92) +
+        ' 128 L' +
+        (w - 46) +
+        ' 166 L' +
+        (w - 48) +
+        ' 120Z" fill="#fff"/><rect width="' +
+        w +
+        '" height="136" rx="26" fill="#fff"/>',
+      x = 0;
+    const cx = this.lista.map(f => {
+      const q = Math.max(120, f.length * 15.5 + 26);
+      x += q;
+      return x - q / 2;
+    });
+    this.larg = w;
     this.lista.forEach((f, i) => {
       h +=
-        '<g class="fr" transform="translate(' +
-        r1(q * (i + 0.5)) +
+        '<g transform="translate(' +
+        r1(cx[i]) +
         ' 52)" opacity="' +
         (i < this.i ? 0.3 : 1) +
         '">' +
@@ -208,14 +181,14 @@ export default class JogoVitaminas extends Jogo {
         '</g>' +
         (i < this.i
           ? '<path d="M' +
-            r1(q * (i + 0.5) - 12) +
+            r1(cx[i] - 12) +
             ' 52 l9 9 17 -20" fill="none" stroke="#2BA06A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'
           : '');
     });
     this.pedido.innerHTML = h + '</g>';
     this.lista.forEach((f, i) => {
       const t = cria(this.pedido.firstChild, 'text', {
-        x: r1(q * (i + 0.5)),
+        x: r1(cx[i]),
         y: 114,
         'text-anchor': 'middle',
         class: 'fruta-j' + (i < this.i ? ' pronta' : i > this.i ? ' espera' : '')
@@ -229,52 +202,40 @@ export default class JogoVitaminas extends Jogo {
         )
       );
     });
-    this.setState({ prox: this.i < n ? this.lista[this.i][this.d.length] : this.giro < GIROS && !this.copo ? ' ' : '' });
+    this.setState({ prox: this.modo === 'pede' ? this.lista[this.i][this.d.length] : this.modo === 'bate' ? ' ' : '' });
   }
   letra(c) {
-    if (this.sai || this.copo || !this.quem || this.quem.x > 1000) return;
-    if (this.i < this.lista.length) {
-      const f = this.lista[this.i];
-      if (c === f[this.d.length]) {
-        this.d += c;
-        this.acerta();
-        if (this.d === f) {
-          this.caem.push({ f, g: grupo(this.ar, FRUTAS[f][1]), t: 0 });
-          this.i++;
-          this.d = '';
-          if (this.i === this.lista.length) this.fala('Agora bata: aperte espaço!');
-        }
-        this.mostra();
-        return;
-      }
-    } else if (c === ' ') {
-      if (this.caem.length) return;
-      this.giro++;
-      toca('bate', { tom: this.giro * 0.7 });
-      this.bate = 0.35;
+    if (!this.quem || this.quem.x > 1010) return;
+    if (this.modo === 'bate') {
+      if (c === ' ') {
+        // Um toque curto também anda um pouco: ninguém fica preso se não conseguir segurar
+        if (!this.segura) this.mix += 0.12;
+        this.segura = true;
+      } else this.fala('Segure o espaço para bater');
+      return;
+    }
+    if (this.modo !== 'pede') return;
+    const f = this.lista[this.i];
+    if (c === f[this.d.length]) {
+      this.d += c;
       this.acerta();
-      this.solta(
-        this.ar,
-        'circle',
-        { r: 6, fill: this.cor2 || '#fff' },
-        { x: 560 + (Math.random() - 0.5) * 60, y: 430, vx: (Math.random() - 0.5) * 160, vy: -180, g: 500, dur: 0.7 }
-      );
-      if (this.giro >= GIROS) {
-        this.copo = {
-          t: 0,
-          g: grupo(
-            this.copoG,
-            '<path d="M-26 -74 H26 L19 0 H-19Z" fill="' +
-              this.cor2 +
-              '"/><path d="M-26 -74 H26 L19 0 H-19Z" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M6 -70 L20 -112 L36 -108" fill="none" stroke="#F07A97" stroke-width="6" stroke-linecap="round"/><g transform="translate(-24 -76) scale(.5)">' +
-              FRUTAS[this.lista[0]][1] +
-              '</g>'
-          )
-        };
+      if (this.d === f) {
+        this.caem.push({ f, g: grupo(this.ar, FRUTAS[f][1]), t: 0 });
+        this.nico.gesto = 'aponta';
+        this.nico.sente('feliz', 0.7);
+        this.tuca.pula(0.5);
+        this.i++;
+        this.d = '';
+        if (this.i === this.lista.length) {
+          this.modo = 'bate';
+          this.setState({ pede: 'Segure para bater a vitamina', barra: 0 });
+        }
       }
       this.mostra();
       return;
     }
+    this.quem.sente('susto', 0.7);
+    this.nico.sente('susto', 0.6);
     this.susto = 0.6;
     if (this.fere(Math.round(7 + this.N.forca * 7)) <= 0) {
       this.vida = 50;
@@ -282,124 +243,265 @@ export default class JogoVitaminas extends Jogo {
       this.fala('Calma! Respire e continue.');
     }
   }
+  largou(c) {
+    if (c === ' ' || !c) this.segura = false;
+  }
   mistCor() {
     const c = this.lista.slice(0, Math.max(1, this.i)).map(f => FRUTAS[f][0]),
       n = [1, 3, 5].map(k => Math.round(c.reduce((a, x) => a + parseInt(x.slice(k, k + 2), 16), 0) / c.length));
     return '#' + n.map(v => v.toString(16).padStart(2, '0')).join('');
   }
+  copo(nivel, extra = '') {
+    const y = -72 * nivel;
+    return (
+      '<path d="M' +
+      r1(-19 + (7 * y) / 74) +
+      ' ' +
+      r1(y) +
+      ' H' +
+      r1(19 - (7 * y) / 74) +
+      ' L19 0 H-19Z" fill="' +
+      this.cor2 +
+      '"/><path d="M-26 -74 H26 L19 0 H-19Z" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>' +
+      extra
+    );
+  }
   quadro(dt) {
     const T = this.T,
       F = this.state.fase,
-      lv = this.leve;
-    this.susto = Math.max(0, this.susto - dt);
+      lv = this.leve,
+      q = this.quem;
+    this.susto = Math.max(0, (this.susto || 0) - dt);
     this.bate = Math.max(0, this.bate - dt);
-    const br = lv ? 0 : Math.sin(T * 2) * 3,
-      al = F === 'fim' ? Math.abs(Math.sin(T * 5)) * 22 : 0;
-    this.cacau.setAttribute(
-      'transform',
-      'translate(' + r1(250 + (this.susto ? Math.sin(T * 50) * 6 : 0)) + ' ' + r1(212 + br - al) + ') scale(1.600)'
-    );
-    const alvo = this.caem.length ? this.i - 1 : this.i;
-    this.nivel +=
-      ((alvo / Math.max(1, this.lista.length)) * (this.copo && this.copo.t > 0.35 ? 0 : 82) - this.nivel) * (1 - Math.exp(-7 * dt));
-    this.liq.setAttribute('y', r1(-this.nivel));
     this.cor2 = this.mistCor();
-    this.liq.setAttribute('fill', this.cor2);
-    this.dentro.setAttribute('opacity', this.giro ? Math.max(0, 1 - this.giro / 4) : 1);
-    this.jarroI.setAttribute(
-      'transform',
-      this.bate
-        ? 'translate(' + r1(Math.sin(T * 70) * 5) + ' ' + r1(Math.cos(T * 60) * 3) + ') rotate(' + r1(Math.sin(T * 55) * 2.5) + ')'
-        : ''
-    );
-    this.caem = this.caem.filter(c => {
-      c.t += dt / (lv ? 0.1 : 0.55);
-      const k = Math.min(1, c.t),
-        x = mistura(740, 560, k),
-        y = 250 + k * k * 220 - Math.sin(k * 3.14) * 120;
-      c.g.setAttribute('transform', 'translate(' + r1(x) + ' ' + r1(y) + ') rotate(' + r1(k * 260) + ')');
-      if (k >= 1) {
-        c.g.remove();
-        toca('ploc', { tom: this.i });
-        grupo(this.dentro, FRUTAS[c.f][1], {
-          transform: 'translate(' + ((this.i % 3) * 24 - 24) + ' ' + (-22 - this.i * 14) + ') scale(.8)'
-        });
-        this.bate = 0.15;
-        for (let i = 0; i < 6; i++)
+    // Batendo: enquanto o espaço está apertado, o liquidificador trabalha
+    if (this.modo === 'bate' && F === 'jogo') {
+      if (this.segura && !this.caem.length) {
+        this.mix += dt / 1.7;
+        this.bate = 0.1;
+        this.zum = (this.zum || 0) - dt;
+        if (this.zum <= 0) {
+          toca('bate', { tom: this.mix * 6 });
+          this.zum = 0.26;
           this.solta(
             this.ar,
             'circle',
-            { r: 5, fill: FRUTAS[c.f][0] },
-            { x: 560, y: 440, vx: (Math.random() - 0.5) * 220, vy: -160 - Math.random() * 90, g: 560, dur: 0.6 }
+            { r: 6, fill: this.cor2 },
+            { x: 560 + (Math.random() - 0.5) * 60, y: 430, vx: (Math.random() - 0.5) * 160, vy: -180, g: 500, dur: 0.7 }
           );
-        return false;
+        }
       }
-      return true;
-    });
-    if (this.quem) {
-      const q = this.quem,
-        al2 = this.sai ? 1500 : 880;
-      q.x += (al2 - q.x) * (1 - Math.exp(-(lv ? 30 : this.sai ? 1.9 : 3.4) * dt));
-      const pas = Math.abs(al2 - q.x) > 8 ? Math.abs(Math.sin(T * 9)) * 12 : this.sai ? 0 : br * 0.6,
-        fel = this.feliz > 0 ? Math.abs(Math.sin(T * 9)) * 20 : 0;
-      q.g.setAttribute('transform', 'translate(' + r1(q.x) + ' ' + r1(92 - pas - fel) + ')');
-      const tr = this.susto > 0.25 ? (this.susto - 0.25) / 0.35 : 0;
-      this.pedido.setAttribute('transform', 'translate(' + r1(q.x - 250 + (tr && !lv ? Math.sin(T * 48) * 9 * tr : 0)) + ' 150)');
-      this.pedido.setAttribute('opacity', q.x < 960 && !this.sai && !this.copo ? 1 : 0);
+      const v = Math.min(1, Math.round(this.mix * 25) / 25);
+      if (v !== this.state.barra) this.setState({ barra: v });
+      if (this.mix >= 1 && !this.caem.length) {
+        this.modo = 'serve';
+        this.segura = false;
+        this.ts = 0;
+        this.acerta(3);
+        toca('sequencia');
+        this.setState({ pede: '', barra: 0, prox: '' });
+        this.copoG.innerHTML = this.copo(0);
+      }
     }
-    this.feliz = Math.max(0, (this.feliz || 0) - dt);
-    if (this.copo) {
-      const c = this.copo;
-      c.t += dt * (lv ? 3 : 1);
-      const k = suave(limita((c.t - 0.45) / 0.6, 0, 1));
+    const br = lv ? 0 : Math.sin(T * 2) * 3;
+    this.cacau.setAttribute(
+      'transform',
+      'translate(' +
+        r1(250 + (this.susto ? Math.sin(T * 50) * 6 : 0)) +
+        ' ' +
+        r1(212 + br - (F === 'fim' ? Math.abs(Math.sin(T * 5)) * 22 : 0)) +
+        ') scale(1.600)'
+    );
+    // Servindo: o copo do liquidificador levanta, vira e enche o copo do freguês
+    let jx = 0,
+      jy = 0,
+      jr = 0,
+      fio = 0;
+    if (this.modo === 'serve') {
+      this.ts += dt * (lv ? 2 : 1);
+      const a = suave(limita(this.ts / 0.45, 0, 1)),
+        b = suave(limita((this.ts - 1.75) / 0.4, 0, 1)),
+        m = a * (1 - b),
+        cheio = limita((this.ts - 0.5) / 1.1, 0, 1);
+      jx = m * 74;
+      jy = m * -150;
+      jr = m * 74;
+      fio = this.ts > 0.45 && this.ts < 1.65 ? 1 : 0;
+      this.nivel = 82 * (1 - cheio);
+      this.copoG.innerHTML = this.copo(cheio, this.ts > 1.7 ? this.enfeite() : '');
+      this.copoG.setAttribute('transform', 'translate(' + COPO + ')');
+      if (fio && !this.jorrou) {
+        this.jorrou = true;
+        toca('agua', { vol: 0.5, tom: 5 });
+      }
+      if (this.ts > 2.15) {
+        this.jorrou = false;
+        this.modo = 'bebe';
+        this.ts = 0;
+        q.gesto = 'bebe';
+        toca('ploc', { tom: 7 });
+      }
+    } else if (this.modo === 'pede' || this.modo === 'bate') {
+      const alvo = this.caem.length ? this.i - 1 : this.i;
+      this.nivel += ((alvo / Math.max(1, this.lista.length)) * 82 - this.nivel) * (1 - Math.exp(-7 * dt));
+    }
+    this.liq.setAttribute('y', r1(-this.nivel));
+    this.liq.setAttribute('fill', this.cor2);
+    this.dentro.setAttribute('opacity', this.modo === 'pede' ? 1 : r1(Math.max(0, 1 - this.mix * 1.8) * 10) / 10);
+    this.jarroI.setAttribute(
+      'transform',
+      'translate(' +
+        r1(jx + (this.bate ? Math.sin(T * 70) * 5 : 0)) +
+        ' ' +
+        r1(jy + (this.bate ? Math.cos(T * 60) * 3 : 0)) +
+        ') rotate(' +
+        r1(jr + (this.bate ? Math.sin(T * 55) * 2.5 : 0)) +
+        ')'
+    );
+    this.fio.setAttribute('opacity', fio);
+    if (fio) {
+      this.fio.setAttribute('stroke', this.cor2);
+      this.fio.setAttribute('d', 'M' + r1(747 + Math.sin(T * 30)) + ' 380 Q' + r1(745 + Math.sin(T * 22) * 2) + ' 450 742 548');
+    }
+    // Bebendo: o copo vai até a boca e esvazia
+    if (this.modo === 'bebe') {
+      this.ts += dt * (lv ? 2 : 1);
+      const k = suave(limita(this.ts / 0.45, 0, 1)),
+        v = limita(1 - (this.ts - 0.5) / 1.2, 0, 1);
+      this.copoG.innerHTML = this.copo(v, this.enfeite());
+      this.copoG.setAttribute(
+        'transform',
+        'translate(' +
+          r1(mistura(COPO[0], q.x - 42, k)) +
+          ' ' +
+          r1(mistura(COPO[1], 612, k)) +
+          ') scale(' +
+          r1((1 + k * 0.14) * 100) / 100 +
+          ')'
+      );
+      if (this.ts > 1.8) {
+        this.copoG.innerHTML = '';
+        q.gesto = '';
+        q.humor = q.fixo = 'feliz';
+        q.passa = 0;
+        q.pula();
+        this.espera.forEach(b => b.sente('feliz', 1));
+        this.tuca.sente('feliz', 1);
+        this.nico.pula(0.8);
+        this.n++;
+        this.acerta(5);
+        toca('conclui', { vol: 0.6 });
+        this.setState({ prog: this.n / PEDIDOS });
+        this.fala(sorte(VIVAS));
+        this.estrelinhas(this.ar, q.x, 380, 12, ['#F07A97', '#FFD45E', '#97DDB9']);
+        if (this.n % 2 === 0 && this.vida < 100) this.cura(25);
+        this.modo = 'tchau';
+        this.ts = 0;
+      }
+    } else if (this.modo === 'tchau') {
+      this.ts += dt;
+      if (this.ts > 0.9) {
+        q.gesto = 'aceno';
+        this.saindo.push(q);
+        this.quem = null;
+        if (this.n >= PEDIDOS) {
+          this.modo = 'fim';
+          this.encerra('Todo mundo provou!');
+        } else this.novoPedido();
+      }
+    }
+    // Frutas voam do Nico para o liquidificador
+    this.caem = this.caem.filter(c => {
+      c.t += dt / (lv ? 0.1 : 0.62);
+      const k = Math.min(1, c.t);
       c.g.setAttribute(
         'transform',
         'translate(' +
-          r1(mistura(690, 890, k)) +
+          r1(mistura(170, 560, k)) +
           ' ' +
-          r1(562 - Math.sin(k * 3.14) * 60) +
-          ') scale(' +
-          r1(Math.min(1, c.t * 4) * 12) / 10 +
+          r1(mistura(500, 440, k) - Math.sin(k * 3.14) * 330) +
+          ') rotate(' +
+          r1(k * 320) +
           ')'
       );
-      if (c.t > 1.15 && !c.ok) {
-        c.ok = true;
-        this.feliz = 1.1;
-        toca('sequencia');
-        this.n++;
-        this.setState({ prog: this.n / CLIENTES.length });
-        this.fala(sorte(['Que delícia!', 'Geladinha!', 'Quero outra!']));
-        this.estrelinhas(this.ar, 930, 330, 12, ['#F07A97', '#FFD45E', '#97DDB9']);
-        if (this.n % 2 === 0 && this.vida < 100) {
-          this.cura(25);
-        }
-      }
-      if (c.t > 2.2) {
-        c.g.remove();
-        this.copo = null;
-        this.sai = { t: 0 };
-        if (this.n >= CLIENTES.length) {
-          this.encerra('Todo mundo provou!');
-        }
-      }
+      if (k < 1) return true;
+      c.g.remove();
+      toca('ploc', { tom: this.i });
+      this.nico.gesto = '';
+      grupo(this.dentro, FRUTAS[c.f][1], {
+        transform: 'translate(' + ((this.i % 3) * 24 - 24) + ' ' + (-22 - this.i * 14) + ') scale(.8)'
+      });
+      this.bate = 0.15;
+      for (let i = 0; i < 6; i++)
+        this.solta(
+          this.ar,
+          'circle',
+          { r: 5, fill: FRUTAS[c.f][0] },
+          { x: 560, y: 440, vx: (Math.random() - 0.5) * 220, vy: -160 - Math.random() * 90, g: 560, dur: 0.6 }
+        );
+      return false;
+    });
+    // Bichos
+    const anda = (b, x, v) => {
+      const d = x - b.x;
+      b.x += d * (1 - Math.exp(-(lv ? 30 : v) * dt));
+      b.passo = Math.abs(d) > 8 ? Math.abs(Math.sin(T * 9 + b.t)) * 14 : 0;
+    };
+    if (q) {
+      anda(q, 930, 3.2);
+      q.esc += (1.9 - q.esc) * (1 - Math.exp(-4 * dt));
+      q.y = 668;
+      q.vira = -1;
+      q.vai = this.modo === 'bate' && this.segura ? Math.sin(T * 16) * 4 : 0;
+      q.y -= q.passo;
+      q.desenha(dt, lv);
+      const tr = this.susto > 0.25 ? (this.susto - 0.25) / 0.35 : 0;
+      this.pedido.setAttribute(
+        'transform',
+        'translate(' + r1(q.x - 60 - this.larg + (tr && !lv ? Math.sin(T * 48) * 9 * tr : 0)) + ' 176)'
+      );
     }
-    if (this.sai && this.quem) {
-      this.sai.t += dt;
-      if (this.sai.t > (lv ? 0.2 : 1)) {
-        this.quem.g.remove();
-        this.quem = null;
-        this.sai = null;
-        if (F === 'jogo') this.novoPedido();
-        else this.pedido.innerHTML = '';
-      }
-    }
+    this.pedido.setAttribute('opacity', q && q.x < 1010 && (this.modo === 'pede' || this.modo === 'bate') ? 1 : 0);
+    this.espera.forEach((b, i) => {
+      anda(b, 1116 + i * 150, 2.6);
+      const y = b.y;
+      b.y -= b.passo;
+      b.desenha(dt, lv);
+      b.y = y;
+    });
+    this.saindo = this.saindo.filter(b => {
+      b.x += dt * 330;
+      b.vira = 1;
+      b.y = 668 - Math.abs(Math.sin(T * 9)) * 14;
+      b.desenha(dt, lv);
+      if (b.x < 1460) return true;
+      b.tira();
+      return false;
+    });
+    if (F === 'fim') this.nico.gesto = this.tuca.gesto = 'festa';
+    this.tuca.olha = this.modo === 'pede' ? 0.8 : 0.4;
+    this.tuca.desenha(dt, lv);
+    this.nico.desenha(dt, lv);
+    if (!lv || this.T < 1)
+      this.formigas.forEach((f, i) => {
+        f.x += dt * 26;
+        if (f.x > 1320) f.x = -60;
+        f.g.setAttribute('transform', 'translate(' + r1(f.x) + ' ' + r1(722 - Math.abs(Math.sin(T * 7 + i)) * 2) + ')');
+      });
+  }
+  enfeite() {
+    return (
+      '<path d="M6 -70 L20 -112 L36 -108" fill="none" stroke="#F07A97" stroke-width="6" stroke-linecap="round"/><g transform="translate(-24 -76) scale(.5)">' +
+      FRUTAS[this.lista[0]][1] +
+      '</g>'
+    );
   }
   renderVals() {
     return this.valsJogo({
       heroi: false,
       nome: 'Vitaminas da Cacau',
-      regra: 'Escreva o nome das frutas do pedido. Depois aperte espaço várias vezes para bater a vitamina.',
-      regra2: 'Aqui não há pressa. Cada freguês feliz pode devolver um pouco de vida.'
+      regra: 'Escreva o nome das frutas do pedido. Depois, segure o espaço para bater a vitamina.',
+      regra2: 'O freguês seguinte só chega depois que o copo é servido. Aqui não há pressa.'
     });
   }
 }

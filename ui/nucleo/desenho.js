@@ -379,3 +379,31 @@ export class Boneco {
     );
   }
 }
+
+// Placa branca com a palavra a digitar: acompanha o personagem e marca as letras já feitas
+export class Placa {
+  constructor(pai, palavra, { seta = true, tam = 33 } = {}) {
+    const w = (this.w = palavra.length * tam * 0.63 + 34),
+      h = tam * 1.62;
+    this.h = h;
+    this.g = cria(pai, 'g');
+    this.i = grupo(
+      this.g,
+      (seta ? `<path d="M-9 ${h / 2 - 3} L0 ${h / 2 + 12} L9 ${h / 2 - 3}Z" fill="#fff"/>` : '') +
+        `<rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="17" fill="#fff"/>`
+    );
+    this.i.setAttribute('class', 'surge');
+    const t = cria(this.i, 'text', { x: 0, y: tam * 0.34, 'text-anchor': 'middle', class: 'palavra-j', style: 'font-size:' + tam + 'px' });
+    this.l = [...palavra].map(c => cria(t, 'tspan', {}, c));
+    this.marca(0);
+  }
+  marca(n, viva = true) {
+    this.l.forEach((e, i) => e.setAttribute('class', i < n ? 'feita' : i === n && viva ? 'vez' : ''));
+  }
+  poe(x, y) {
+    this.g.setAttribute('transform', 'translate(' + r1(x) + ' ' + r1(y) + ')');
+  }
+  tira() {
+    this.g.remove();
+  }
+}

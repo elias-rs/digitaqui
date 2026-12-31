@@ -9,7 +9,15 @@ const novo = () => ({
   base: { basico: 0, expert: 0, infantil: 0 },
   teclas: {},
   dias: [],
-  pratica: 0
+  pratica: 0,
+  // Ofensiva: dias congelados, pontos para congelar e o que já foi mostrado
+  gelo: [],
+  pontos: 40,
+  ganho: { d: '', q: 0 },
+  raio: 0,
+  insignias: {},
+  // Sem freios: a última lição vencida (150 = nenhuma) e o melhor resultado de cada uma
+  livre: { basico: { ate: 150, r: {} }, expert: { ate: 150, r: {} }, infantil: { ate: 150, r: {} } }
 });
 export const maquina = { fraco: false, layout: 'abnt2', versao: '', aparencia: null, perfis: [] };
 export let perfil = { id: '', nome: '', modo: '', visitante: true };
@@ -73,7 +81,16 @@ export const sessao = {
 };
 
 // ===== Progresso =====
-const hoje = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const doisD = x => String(x).padStart(2, '0');
+export const dia = d => `${d.getFullYear()}-${doisD(d.getMonth() + 1)}-${doisD(d.getDate())}`;
+// Meio-dia: somar e tirar dias não tropeça no horário de verão
+export const daqui = (n = 0) => {
+  const d = new Date();
+  d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() + n);
+  return d;
+};
+const hoje = () => dia(daqui());
 const TOTAL = { basico: BASICO.length, expert: EXPERT.length, infantil: LICOES.length };
 const minimo = (modo, n) => (modo === 'infantil' ? LICOES[n - 1].min || 0 : (modo === 'expert' ? EXPERT : BASICO)[n - 1][5]);
 export const feita = (modo, n) => n <= D.base[modo] || !!(D.prog[modo][n] && D.prog[modo][n].ok);
@@ -83,24 +100,118 @@ export const ate = modo => {
   return n;
 };
 export const resultado = (modo, n) => D.prog[modo][n];
-export function treinou() {
+// Pontos vêm do treino, com um teto por dia, e servem para congelar a ofensiva
+export const CUSTO = 20,
+  TETO = 100;
+export function pontua(q, livre) {
+  const h = hoje();
+  if (D.ganho.d !== h) D.ganho = { d: h, q: 0 };
+  if (!livre) {
+    q = Math.max(0, Math.min(q, TETO - D.ganho.q));
+    D.ganho.q += q;
+  }
+  D.pontos += q;
+  grava();
+  return q;
+}
+export function treinou(q = 3) {
   const h = hoje();
   if (D.dias[D.dias.length - 1] !== h) {
     D.dias.push(h);
-    D.dias = D.dias.slice(-400);
+    D.dias = D.dias.slice(-3000);
+    // Treinou em um dia congelado: ele conta como treino e os pontos voltam
+    if (D.gelo.includes(h)) {
+      D.gelo = D.gelo.filter(x => x !== h);
+      D.pontos += CUSTO;
+    }
+    D.raio = ofensiva().n;
+    pontua(10);
   }
   D.pratica++;
+  pontua(q);
   grava();
 }
 export function conclui(modo, n, { ppm, prec, est, inteiro }) {
-  treinou();
   const v = D.prog[modo][n] || {},
     ok = !!inteiro && prec >= minimo(modo, n),
     bate = v.p > 0 && ppm > v.p;
+  treinou(!ok ? 2 : (v.ok ? 4 : 12) + (est > 2 ? 4 : 0));
   D.prog[modo][n] = { ok: v.ok || ok, e: Math.max(v.e || 0, est), p: Math.max(v.p || 0, ppm), q: Math.max(v.q || 0, prec), u: ppm };
+  grava();
+  return { ok, bate, antes: v };
+}
+
+// ===== Ofensiva: dias seguidos de treino. Dia congelado não soma, mas também não quebra =====
+export function ofensiva() {
+  const S = new Set(D.dias),
+    G = new Set(D.gelo),
+    h = hoje();
+  let n = 0,
+    k = S.has(h) ? 0 : -1;
+  for (; ; k--) {
+    const x = dia(daqui(k));
+    if (S.has(x)) n++;
+    else if (!G.has(x)) break;
+  }
+  return { n, hoje: S.has(h), fria: G.has(h), pontos: D.pontos, ganhos: D.ganho.d === h ? D.ganho.q : 0 };
+}
+export const diaDe = x => (D.dias.includes(x) ? 'treino' : D.gelo.includes(x) ? 'gelo' : '');
+// Dias que ainda vão ser congelados em um período: os já treinados e os já congelados não custam nada
+export const periodo = (de, quantos) =>
+  Array.from({ length: quantos }, (_, i) => dia(daqui(de + i))).filter(x => !D.dias.includes(x) && !D.gelo.includes(x));
+export function congela(de, quantos) {
+  const L = periodo(de, quantos),
+    c = L.length * CUSTO;
+  if (!L.length) throw new Error('Esses dias já estão guardados.');
+  if (c > D.pontos) throw new Error('Faltam ' + (c - D.pontos) + ' pontos para esse período.');
+  D.pontos -= c;
+  D.gelo = D.gelo.concat(L).sort().slice(-1500);
+  grava();
+  return L.length;
+}
+export const congelados = () => D.gelo.filter(x => x >= hoje());
+export function descongela() {
+  const L = congelados();
+  D.gelo = D.gelo.filter(x => !L.includes(x));
+  D.pontos += L.length * CUSTO;
+  grava();
+  return L.length;
+}
+// O aumento de hoje, para a animação aparecer uma vez só
+export function raioNovo(gasta) {
+  const n = D.raio;
+  if (gasta && n) {
+    D.raio = 0;
+    grava();
+  }
+  return n;
+}
+
+// ===== Sem freios: abre quando a trilha do modo termina =====
+export const abriuLivre = modo => ate(modo) >= TOTAL[modo];
+export const livre = modo => D.livre[modo];
+export function concluiLivre(modo, n, { pct, pontos, palavras }) {
+  const L = D.livre[modo],
+    v = L.r[n] || {},
+    ok = pct >= 70,
+    bate = v.t > 0 && pontos > v.t;
+  treinou(ok ? 14 : 5);
+  L.r[n] = { p: Math.max(v.p || 0, pct), t: Math.max(v.t || 0, pontos), w: Math.max(v.w || 0, palavras) };
+  // Guarda os últimos 300 resultados, para o perfil não crescer sem fim
+  const k = Object.keys(L.r);
+  if (k.length > 300) delete L.r[k[0]];
+  if (ok && n === L.ate + 1) L.ate = n;
   grava();
   return { ok, bate };
 }
+
+// ===== Insígnias =====
+export const insignias = () => D.insignias;
+export function guardaInsignia(id, pontos) {
+  D.insignias[id] = hoje();
+  pontua(pontos, true);
+}
+export const progresso = modo => D.prog[modo];
 export function nivela(modo, n) {
   D.base[modo] = Math.max(D.base[modo], n);
   grava();
@@ -142,13 +253,5 @@ export function resumo() {
   } catch (x) {
     /* sem jogos ainda */
   }
-  let q = 0;
-  const d = new Date(),
-    S = new Set(D.dias);
-  if (!S.has(hoje(d))) d.setDate(d.getDate() - 1);
-  while (S.has(hoje(d))) {
-    q++;
-    d.setDate(d.getDate() - 1);
-  }
-  return { estrelas: e, dias: q };
+  return { estrelas: e, dias: ofensiva().n };
 }

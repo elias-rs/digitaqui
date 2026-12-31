@@ -7,7 +7,11 @@ const CFG = {
   jardim: [10, 1010, 128],
   mar: [10, 940, 190],
   espaco: [20, 950, 170],
-  trem: [-20, 760, 334]
+  trem: [-20, 760, 334],
+  gelo: [0, 900, 176],
+  telhado: [0, 960, 168],
+  dino: [0, 860, 176],
+  circo: [0, 920, 92]
 };
 const CORES = ['#F58FA9', '#F2B84B', '#9A80EA', '#F2A07C', '#5FB7F0', '#E77FC0', '#7CCB9F', '#F6C757'];
 export default class Cena extends Peca {
@@ -81,6 +85,17 @@ export default class Cena extends Peca {
         } else iy = 200;
       }
       if (id === 'tatu') iy = 182;
+      if (id === 'gelo') iy = 184;
+      if (id === 'telhado') iy = 216;
+      if (id === 'dino') iy = 190;
+      if (id === 'circo') {
+        // As bolas recolhidas giram no ar, uma volta a cada poucas letras
+        if (ok) {
+          const g = (feitas * 1.05 + n * 0.55) % 6.283;
+          ix = x + 92 + Math.round(Math.cos(g) * 58);
+          iy = 40 + Math.round(Math.sin(g) * 25);
+        } else iy = 192;
+      }
       return { x: ix, y: iy, haste, folha, d: -i * 370 + 'ms', cor: CORES[i % 8], k: 'item' + (ok ? ' feito' : '') };
     });
     const par = n % 2,
@@ -93,10 +108,21 @@ export default class Cena extends Peca {
     };
     const fala = mini ? '' : ruim ? d.opa : fim ? 'Chegamos!' : !n ? 'Vamos?' : acabouPal && feitas % 2 ? d.viva : '';
     const w = fala.length * 9.2 + 30,
-      topo = { tatu: 82, rio: 6, jardim: y - 40, mar: 26, espaco: y - 34, trem: 54 }[id],
-      lado = { tatu: 150, rio: 176, jardim: 96, mar: 176, espaco: 140, trem: 250 }[id];
+      topo = { tatu: 82, rio: 6, jardim: y - 40, mar: 26, espaco: y - 34, trem: 54, gelo: 70, telhado: 28, dino: 26, circo: 60 }[id],
+      lado = { tatu: 150, rio: 176, jardim: 96, mar: 176, espaco: 140, trem: 250, gelo: 176, telhado: 186, dino: 210, circo: 170 }[id];
     return Object.assign(
-      { tatu: false, rio: false, jardim: false, mar: false, espaco: false, trem: false },
+      {
+        tatu: false,
+        rio: false,
+        jardim: false,
+        mar: false,
+        espaco: false,
+        trem: false,
+        gelo: false,
+        telhado: false,
+        dino: false,
+        circo: false
+      },
       { [id]: true },
       {
         c: 'cena' + (mini ? ' mini' : ''),
@@ -139,6 +165,26 @@ export default class Cena extends Peca {
             .map(i => i.x + ' ' + i.y)
             .join('L') || '0 0'),
         fogo: fim ? 0.5 : Math.min(1.7, 1 + seg / 40),
+        neve: Array.from({ length: 22 }, (_, i) => ({ x: (i * 211) % 1290, r: 2.4 + (i % 3) * 1.1, d: (-(i * 530) % 6000) + 'ms' })),
+        casas: [0, 1, 2, 3, 4, 5, 6, 7].map(i => ({
+          x: i * 172 - 60,
+          c: [
+            'light-dark(#6E6AA8, #45417A)',
+            'light-dark(#8A7BC0, #554A8C)',
+            'light-dark(#5F7FB4, #3B5583)',
+            'light-dark(#A077AE, #6B4B7C)'
+          ][i % 4],
+          t: ['#4B4680', '#5F4F94', '#3F5A8C', '#79528A'][i % 4]
+        })),
+        plateia: Array.from({ length: 26 }, (_, i) => ({
+          x: i * 52 - 10,
+          y: 238 + (i % 2) * 7,
+          c: ['#7A3B5E', '#8C4569', '#6B3453'][i % 3],
+          d: (-(i * 190) % 900) + 'ms'
+        })),
+        aplauso: fim ? 'pulinho' : '',
+        pedal: Math.round(p * 4200),
+        gira2: ruim ? 'balanca-c' : '',
         fuma1: 'fumaca' + (ruim ? '' : ' s' + par),
         fuma2: 'fumaca atraso' + (ruim ? '' : ' s' + par),
         giro: Math.round(p * 1800),

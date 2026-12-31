@@ -4,7 +4,7 @@ O Digitaqui não coleta dados. Não há conta, propaganda, estatística de uso n
 
 ## O que fica no computador
 
-- **Um arquivo por perfil.** O apelido e o modo são legíveis. Progresso, resultados e preferências do perfil ficam cifrados.
+- **Um arquivo por perfil.** O apelido e o modo são legíveis. Progresso, resultados, ofensiva, pontos, insígnias e preferências do perfil ficam cifrados.
 - **Aparência da tela de entrada**, sem ligação com nenhum perfil.
 - **Pasta `janela`**, usada pelo componente web do sistema. Ele roda em modo anônimo.
 

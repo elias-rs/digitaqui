@@ -2,7 +2,6 @@ import { cria, grupo, suave, r1, sorte, semente, Boneco } from '../nucleo/desenh
 import { Jogo } from '../nucleo/jogo.js';
 import { toca, degrau } from '../nucleo/som.js';
 
-const JOGO = 'vagalumes';
 export default class JogoVagalumes extends Jogo {
   constructor(p) {
     super(p);
@@ -20,17 +19,6 @@ export default class JogoVagalumes extends Jogo {
     }
     if (n < 8) this.let = ['d', 'f', 'j', 'k'];
     this.rodadas = forca < 0.4 ? [2, 2, 3, 3, 3, 4, 4, 4] : forca < 0.8 ? [2, 3, 3, 4, 4, 4, 5, 5] : [3, 3, 4, 4, 5, 5, 5, 6];
-  }
-  componentWillUnmount() {
-    this.desligaTeclas();
-    cancelAnimationFrame(this.raf);
-    if (this.olho) this.olho.disconnect();
-  }
-  doce() {
-    return true;
-  }
-  get jogo() {
-    return JOGO;
   }
   cor() {
     return 'lilas';

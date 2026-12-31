@@ -4,6 +4,7 @@
 
 mod pedidos;
 mod telas;
+mod unico;
 
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, OnceLock};
@@ -22,6 +23,8 @@ pub enum Aviso {
     Fecha,
     /// Fecha e abre de novo, já na versão atualizada.
     Reinicia,
+    /// Alguém abriu o programa de novo: esta janela vem para a frente.
+    Mostra,
 }
 
 /// Onde este programa está. Guardado ao abrir, porque depois da atualização o sistema
@@ -36,7 +39,6 @@ fn main() {
     if std::env::args_os().nth(1).is_some_and(|a| a == "--confere") {
         return;
     }
-    digitaqui_nucleo::atualizador::limpa(exe());
     if let Err(e) = roda() {
         mostra_erro(&e);
         std::process::exit(1);
@@ -62,6 +64,13 @@ fn roda() -> Result<(), String> {
         std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
     }
     let pasta = pasta()?;
+    let reinicio = std::env::args_os()
+        .nth(1)
+        .is_some_and(|a| a == unico::REINICIO);
+    let Some(trava) = unico::entra(&pasta, reinicio) else {
+        return Ok(());
+    };
+    digitaqui_nucleo::atualizador::limpa(exe());
     let laco = EventLoopBuilder::<Aviso>::with_user_event().build();
     let janela = WindowBuilder::new()
         .with_title("Digitaqui")
@@ -73,6 +82,7 @@ fn roda() -> Result<(), String> {
 
     let (envia, recebe) = mpsc::channel::<String>();
     let volta = laco.create_proxy();
+    trava.escuta(laco.create_proxy());
     let p = pasta.clone();
     // Uma linha à parte: a conta da senha leva um instante e a tela não pode parar
     std::thread::Builder::new()
@@ -118,6 +128,8 @@ fn roda() -> Result<(), String> {
 
     let mut fechando: Option<Instant> = None;
     laco.run(move |evento, _, fluxo| {
+        // A trava dura enquanto a janela existir
+        let _ = &trava;
         *fluxo = fechando.map_or(ControlFlow::Wait, ControlFlow::WaitUntil);
         match evento {
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
@@ -133,9 +145,14 @@ fn roda() -> Result<(), String> {
             Event::NewEvents(StartCause::ResumeTimeReached { .. }) if fechando.is_some() => *fluxo = ControlFlow::Exit,
             Event::UserEvent(Aviso::Fecha) => *fluxo = ControlFlow::Exit,
             Event::UserEvent(Aviso::Reinicia) => {
-                if std::process::Command::new(exe()).spawn().is_ok() {
+                if std::process::Command::new(exe()).arg(unico::REINICIO).spawn().is_ok() {
                     *fluxo = ControlFlow::Exit;
                 }
+            }
+            Event::UserEvent(Aviso::Mostra) => {
+                janela.set_minimized(false);
+                janela.set_visible(true);
+                janela.set_focus();
             }
             Event::UserEvent(Aviso::TelaCheia) => janela.set_fullscreen(if janela.fullscreen().is_some() { None } else { Some(Fullscreen::Borderless(None)) }),
             Event::UserEvent(Aviso::Responde(js)) => {

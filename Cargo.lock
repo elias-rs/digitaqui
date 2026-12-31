@@ -500,7 +500,7 @@ dependencies = [
 
 [[package]]
 name = "digitaqui"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "digitaqui-nucleo",
  "directories",
@@ -516,7 +516,7 @@ dependencies = [
 
 [[package]]
 name = "digitaqui-nucleo"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "argon2",
  "base64 0.22.1",

@@ -2,7 +2,6 @@ import { cria, grupo, poe, mistura, limita, r1, sorte, semente, Boneco } from '.
 import { Jogo } from '../nucleo/jogo.js';
 import { toca } from '../nucleo/som.js';
 
-const JOGO = 'pedras';
 const CURTAS = [
   'sapo',
   'pato',
@@ -41,17 +40,6 @@ export default class JogoPedras extends Jogo {
   constructor(p) {
     super(p);
     this.iniciaJogo(p);
-  }
-  componentWillUnmount() {
-    this.desligaTeclas();
-    cancelAnimationFrame(this.raf);
-    if (this.olho) this.olho.disconnect();
-  }
-  doce() {
-    return true;
-  }
-  get jogo() {
-    return JOGO;
   }
   cor() {
     return 'n1';

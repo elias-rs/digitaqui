@@ -153,8 +153,8 @@ export function nivelDoJogo(licao) {
 }
 
 // ===== Modo padrão: em perfil infantil, tudo abre no Infantil até alguém trocar nas configurações =====
-export const infantilPadrao = ap =>
-  perfil.modo === 'expert' || !perfil.modo ? false : ((ap && ap.infantil) ?? perfil.modo === 'infantil');
+// (perfis de Básico e Expert nunca mudam de padrão: para eles, o Infantil é só uma visita)
+export const infantilPadrao = ap => perfil.modo === 'infantil' && ((ap && ap.infantil) ?? true);
 
 export const telaInfantil = n => LICOES[n - 1].jogo || (LICOES[n - 1].novas ? 'TeclaNova' : 'Licao');
 // Prepara uma lição e devolve a tela onde ela acontece

@@ -119,7 +119,7 @@ export const LICOES = [
     'o urso peludo tira a sesta',
     'a girafa olha tudo do alto'
   ]),
-  J('JogoBaloes', 'Festa dos balões'),
+  J('JogoEsconde', 'Esconde-esconde na mata'),
   // Mundo 3
   L('V e M mergulham', 'vm', 7, 80, null),
   L('B e N, as bolhas', 'bn', 7, 80, null),
@@ -191,7 +191,7 @@ export const LICOES = [
     'a onda trouxe uma garrafa com bilhete',
     'o cavalo do mar enrola a cauda'
   ]),
-  J('JogoPedras', 'Pedras do rio'),
+  J('JogoCorrida', 'Corrida do cerrado'),
   // Mundo 4
   L('Bichos curiosos', '', 9, 82, [
     'o pinguim escorrega no gelo',
@@ -249,7 +249,7 @@ export const LICOES = [
     'o cachorro roeu o osso do vizinho',
     'a rede balança na varanda'
   ]),
-  J('JogoVagalumes', 'Noite dos vaga-lumes'),
+  J('JogoFotos', 'Fotos do fundo do mar'),
   L('Trava-línguas', '', 10, 83, [
     'o rato roeu a roupa do rei de roma',
     'olha o sapo dentro do saco',
@@ -304,7 +304,7 @@ export const LICOES = [
     'pipo escreve uma carta para a lua',
     'o amigo verde aprende a cantar'
   ]),
-  J('JogoVitaminas', 'Vitaminas da Cacau'),
+  J('JogoTorre', 'A casa do João-de-barro'),
   // Mundo 5
   L('Letra grande no nome', '', 11, 84, [
     'Ana e Beto',
@@ -360,7 +360,7 @@ export const LICOES = [
     'O pássaro fez um ninho lá no pé de caju.',
     'Meus óculos caíram na lama.'
   ]),
-  J('JogoBaloes', 'Festa dos balões'),
+  J('JogoBanda', 'Banda do brejo'),
   L('Til e cedilha', '', 13, 86, [
     'O avião sobe de manhã.',
     'O leão dorme no chão.',

@@ -1,0 +1,26 @@
+<div class="{{cls}}" style="{{corS}}" ref="{{raiz}}" role="dialog" aria-label="Configurações"><div class="topo-cor" aria-hidden="true"></div>
+<header class="vidro barra"><button type="button" class="bolha" aria-label="Voltar" ref="{{focar}}" onClick="{{fechar}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><div class="tit"><h1>Configurações</h1><p>{{sub}}</p></div><button type="button" class="pilula forte" onClick="{{fechar}}">Pronto</button></header>
+<div class="config-c">
+<nav class="config-n" aria-label="Seções"><repete list="{{secoes}}" as="s"><button type="button" onClick="{{s.ir}}">{{s.nome}}</button></repete></nav>
+<main class="config-m">
+<section class="cartao" id="c-som"><h2>{{secoes.0.nome}}</h2>
+<div class="ajuste"><div><b>Som</b><small>Botões, acertos, erros e conclusões. F8 liga e desliga em qualquer tela.</small></div><button type="button" class="chave som-b" role="switch" aria-label="Som" aria-checked="{{som}}" onClick="{{trocarSom}}"></button></div>
+<se value="{{som}}"><div class="ajuste"><div><b id="r-vol">Volume dos sons</b></div><input class="faixa volume" type="range" min="10" max="100" step="5" value="{{volume}}" aria-labelledby="r-vol" onInput="{{mudaV}}"></div>
+<div class="ajuste"><div><b>Som das teclas</b><small>A batida a cada letra digitada</small></div><button type="button" class="chave" role="switch" aria-label="Som das teclas" aria-checked="{{somTeclas}}" onClick="{{trocarTeclas}}"></button></div></se>
+<se value="{{temMusica}}"><div class="ajuste"><div><b>Música</b><small>Cada minigame e cada aventura do Infantil tem a sua</small></div><button type="button" class="chave" role="switch" aria-label="Música" aria-checked="{{musica}}" onClick="{{trocarMusica}}"></button></div></se>
+<se value="{{musicaOn}}"><div class="ajuste"><div><b id="r-mus">Volume da música</b></div><input class="faixa volume" type="range" min="10" max="100" step="5" value="{{volMusica}}" aria-labelledby="r-mus" onInput="{{mudaM}}"></div></se></section>
+<section class="cartao" id="c-visual"><h2>Visual</h2>
+<div class="amostras"><repete list="{{visuais}}" as="v"><button type="button" class="amostra" aria-pressed="{{v.on}}" onClick="{{v.ir}}"><span class="{{v.c}}" aria-hidden="true"><i></i><u></u><u></u><u></u></span><b>{{v.nome}}</b><small>{{v.txt}}</small></button></repete></div>
+<div class="ajuste"><div><b>Escolher conforme o computador</b><small>{{autoTxt}}</small></div><button type="button" class="chave" role="switch" aria-label="Escolher conforme o computador" aria-checked="{{auto}}" onClick="{{trocarAuto}}"></button></div>
+<div class="ajuste"><div><b>Tema</b></div><div class="seg" role="group" aria-label="Tema"><repete list="{{temas}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.ir}}">{{t.nome}}</button></repete></div></div></section>
+<section class="cartao" id="c-cores"><h2>Cores</h2>
+<div class="cores"><repete list="{{cores}}" as="c"><button type="button" class="cor-b" title="{{c.nome}}" aria-label="{{c.nome}}" aria-pressed="{{c.on}}" onClick="{{c.ir}}" style="--h: {{c.h}}; --s: {{c.s}}"></button></repete><button type="button" class="cor-b sua" title="Criar a sua" aria-label="Criar a sua paleta" aria-expanded="{{criando}}" onClick="{{criar}}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h9M18 8h1M5 16h1M10 16h9"></path><circle cx="16" cy="8" r="2"></circle><circle cx="8" cy="16" r="2"></circle></svg></button></div>
+<se value="{{criando}}"><div class="mistura"><label for="matiz">Cor principal</label><input id="matiz" class="faixa matiz" type="range" min="0" max="359" step="1" value="{{h}}" onInput="{{mudaH}}"><label for="forca">Intensidade</label><input id="forca" class="faixa forca" type="range" min="10" max="130" step="5" value="{{s100}}" onInput="{{mudaS}}"><span id="rot-comb">Combinação</span><div class="seg" role="group" aria-labelledby="rot-comb"><repete list="{{combs}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.ir}}">{{t.nome}}</button></repete></div></div></se>
+<div class="amostra-p" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div></section>
+<section class="cartao" id="c-teclado"><h2>Teclado e mãos</h2>
+<div class="ajuste"><div><b>Mostrar as mãos</b><small>Sobre o teclado, com o dedo de cada tecla</small></div><button type="button" class="chave" role="switch" aria-label="Mostrar as mãos" aria-checked="{{maos}}" onClick="{{trocarMaos}}"></button></div>
+<div class="ajuste"><div><b>Cor das mãos</b></div><div class="tons"><repete list="{{tons}}" as="t"><button type="button" class="tom" aria-label="{{t.nome}}" title="{{t.nome}}" aria-pressed="{{t.on}}" onClick="{{t.ir}}" style="background: {{t.cor}}"></button></repete></div></div>
+<div class="ajuste"><div><b>Modelo do teclado</b><small>{{teclado}}, detectado sozinho</small></div><a class="pilula" href="#TecladoDetectado">Conferir</a></div></section>
+<se value="{{temPadrao}}"><section class="cartao" id="c-modo"><h2>Modo padrão</h2>
+<div class="ajuste"><div><b>Como as sessões abrem</b><small>{{padraoTxt}}</small></div><div class="seg" role="group" aria-label="Modo padrão"><repete list="{{padroes}}" as="t"><button type="button" aria-pressed="{{t.on}}" onClick="{{t.ir}}">{{t.nome}}</button></repete></div></div></section></se>
+</main></div></div>
