@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 
-use dedilha_nucleo::perfis::{Aberto, Perfis};
-use dedilha_nucleo::{atualizador, computador};
+use digitai_nucleo::perfis::{Aberto, Perfis};
+use digitai_nucleo::{atualizador, computador};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use tao::event_loop::EventLoopProxy;

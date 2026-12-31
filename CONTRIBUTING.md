@@ -1,6 +1,6 @@
 # Como ajudar
 
-Relatos de erro e ideias são bem-vindos nas [issues](https://github.com/elias-rs/dedilha/issues). Conte o sistema, a versão do programa e o que aconteceu.
+Relatos de erro e ideias são bem-vindos nas [issues](https://github.com/elias-rs/digitai/issues). Conte o sistema, a versão do programa e o que aconteceu.
 
 Para mudar o código:
 

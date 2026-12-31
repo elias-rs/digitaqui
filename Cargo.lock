@@ -450,38 +450,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "dedilha"
-version = "0.1.0"
-dependencies = [
- "dedilha-nucleo",
- "directories",
- "image",
- "include_dir",
- "serde",
- "serde_json",
- "tao",
- "windows-sys 0.61.2",
- "winresource",
- "wry",
-]
-
-[[package]]
-name = "dedilha-nucleo"
-version = "0.1.0"
-dependencies = [
- "argon2",
- "base64 0.22.1",
- "chacha20poly1305",
- "getrandom 0.3.4",
- "serde",
- "serde_json",
- "tempfile",
- "ureq",
- "windows-sys 0.61.2",
- "zeroize",
-]
-
-[[package]]
 name = "deranged"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -528,6 +496,38 @@ dependencies = [
  "block-buffer 0.12.3",
  "const-oid",
  "crypto-common 0.2.2",
+]
+
+[[package]]
+name = "digitai"
+version = "0.1.0"
+dependencies = [
+ "digitai-nucleo",
+ "directories",
+ "image",
+ "include_dir",
+ "serde",
+ "serde_json",
+ "tao",
+ "windows-sys 0.61.2",
+ "winresource",
+ "wry",
+]
+
+[[package]]
+name = "digitai-nucleo"
+version = "0.1.0"
+dependencies = [
+ "argon2",
+ "base64 0.22.1",
+ "chacha20poly1305",
+ "getrandom 0.3.4",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "ureq",
+ "windows-sys 0.61.2",
+ "zeroize",
 ]
 
 [[package]]

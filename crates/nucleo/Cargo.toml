@@ -1,6 +1,6 @@
 [package]
-name = "dedilha-nucleo"
-description = "Perfis cifrados, detecção do computador e atualização do Dedilha"
+name = "digitai-nucleo"
+description = "Perfis cifrados, detecção do computador e atualização do Digitaí"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

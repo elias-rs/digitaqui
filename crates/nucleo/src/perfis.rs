@@ -156,7 +156,7 @@ fn desembrulha(segredo: &str, e: &Embrulho, id: &str, tipo: &str) -> Res<Option<
 }
 
 fn rotulo(id: &str, tipo: &str) -> String {
-    format!("dedilha/{VERSAO}/{tipo}/{id}")
+    format!("digitai/{VERSAO}/{tipo}/{id}")
 }
 
 /// 16 letras de um alfabeto de 31: quase 80 bits, em quatro grupos fáceis de copiar.
@@ -248,7 +248,7 @@ impl Perfis {
         let a: Arquivo =
             serde_json::from_slice(&b).map_err(|_| "O arquivo do perfil está danificado.")?;
         if a.versao > VERSAO {
-            return Err("Este perfil foi criado por uma versão mais nova do Dedilha.".into());
+            return Err("Este perfil foi criado por uma versão mais nova do Digitaí.".into());
         }
         if a.ficha.id != id {
             return Err("O arquivo do perfil está danificado.".into());

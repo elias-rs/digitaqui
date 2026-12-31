@@ -20,7 +20,7 @@ export function abre(p, dados) {
   perfil = { id: p.id || '', nome: p.apelido || '', modo: p.modo || 'basico', visitante: !p.id };
   D = Object.assign(novo(), dados || {});
   memoria.clear();
-  if (!D.kv['dedilha-aparencia'] && maquina.aparencia) D.kv['dedilha-aparencia'] = JSON.stringify(maquina.aparencia);
+  if (!D.kv['digitai-aparencia'] && maquina.aparencia) D.kv['digitai-aparencia'] = JSON.stringify(maquina.aparencia);
 }
 export async function fecha() {
   clearTimeout(espera);
@@ -35,10 +35,10 @@ export async function fecha() {
 
 // Mesma forma do localStorage, para as telas lerem e gravarem sem saber onde fica
 export const loja = {
-  getItem: k => D.kv[k] ?? (k === 'dedilha-aparencia' && !perfil.modo && maquina.aparencia ? JSON.stringify(maquina.aparencia) : null),
+  getItem: k => D.kv[k] ?? (k === 'digitai-aparencia' && !perfil.modo && maquina.aparencia ? JSON.stringify(maquina.aparencia) : null),
   setItem(k, v) {
     D.kv[k] = String(v);
-    if (k === 'dedilha-aparencia' && !perfil.modo) {
+    if (k === 'digitai-aparencia' && !perfil.modo) {
       try {
         maquina.aparencia = JSON.parse(v);
       } catch (e) {
@@ -126,7 +126,7 @@ export function resumo() {
   let e = 0;
   for (const m of ['basico', 'expert']) for (const n in D.prog[m]) e += D.prog[m][n].e || 0;
   try {
-    for (const v of Object.values(JSON.parse(D.kv['dedilha-estrelas'] || '{}'))) e += v;
+    for (const v of Object.values(JSON.parse(D.kv['digitai-estrelas'] || '{}'))) e += v;
   } catch (x) {
     /* sem jogos ainda */
   }

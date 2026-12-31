@@ -64,7 +64,7 @@ export default class Descontraido extends Comum {
   }
   recorde(tipo, q) {
     try {
-      return JSON.parse(loja.getItem('dedilha-relax') || '{}')[tipo + q] || 0;
+      return JSON.parse(loja.getItem('digitai-relax') || '{}')[tipo + q] || 0;
     } catch (e) {
       return 0;
     }
@@ -97,11 +97,11 @@ export default class Descontraido extends Comum {
     if (ms > 4000) {
       treinou();
       try {
-        const R = JSON.parse(loja.getItem('dedilha-relax') || '{}'),
+        const R = JSON.parse(loja.getItem('digitai-relax') || '{}'),
           k = s.tipo + s.q;
         if (p > (R[k] || 0)) {
           R[k] = p;
-          loja.setItem('dedilha-relax', JSON.stringify(R));
+          loja.setItem('digitai-relax', JSON.stringify(R));
         }
       } catch (e) {}
     }

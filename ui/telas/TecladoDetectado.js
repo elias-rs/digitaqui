@@ -19,7 +19,7 @@ export default class TecladoDetectado extends Comum {
   poe(layout, m) {
     const ap = Object.assign({}, this.state.ap, { layout });
     try {
-      loja.setItem('dedilha-aparencia', JSON.stringify(ap));
+      loja.setItem('digitai-aparencia', JSON.stringify(ap));
     } catch (e) {}
     this.setState(Object.assign({ ap }, m));
   }

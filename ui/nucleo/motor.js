@@ -1,4 +1,4 @@
-// Motor de telas do Dedilha: lê um modelo HTML com {{valores}}, <se>, <repete> e <peca>, e atualiza só o que mudou.
+// Motor de telas do Digitaí: lê um modelo HTML com {{valores}}, <se>, <repete> e <peca>, e atualiza só o que mudou.
 // Feito para ser pequeno: sem dependências, sem compilação e sem eval.
 const SVG = 'http://www.w3.org/2000/svg';
 const VAZIAS = new Set(['img', 'input', 'br', 'hr', 'link', 'meta']);

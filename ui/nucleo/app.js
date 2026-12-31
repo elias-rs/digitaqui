@@ -22,10 +22,10 @@ const TELAS = [
   'JogoVitaminas',
   'JogoVagalumes'
 ];
-const onde = document.getElementById('dedilha');
+const onde = document.getElementById('digitai');
 export function vai(nome, volta) {
-  sessao.setItem('dedilha-volta', volta ? '1' : '0');
-  sessao.setItem('dedilha-nav', Date.now());
+  sessao.setItem('digitai-volta', volta ? '1' : '0');
+  sessao.setItem('digitai-nav', Date.now());
   despeja();
   mostra(nome, {}, onde);
   window.scrollTo(0, 0);
@@ -86,5 +86,5 @@ async function comeca() {
 }
 comeca().catch(e => {
   console.error(e);
-  onde.textContent = 'O Dedilha não conseguiu abrir: ' + e.message;
+  onde.textContent = 'O Digitaí não conseguiu abrir: ' + e.message;
 });

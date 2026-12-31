@@ -3,9 +3,9 @@
 
 use std::time::Duration;
 
-const PEDIDO: &str = "https://api.github.com/repos/elias-rs/dedilha/releases/latest";
+const PEDIDO: &str = "https://api.github.com/repos/elias-rs/digitai/releases/latest";
 /// Endereço fixo: nunca abrimos um link que veio da resposta.
-pub const PAGINA: &str = "https://github.com/elias-rs/dedilha/releases/latest";
+pub const PAGINA: &str = "https://github.com/elias-rs/digitai/releases/latest";
 
 #[derive(serde::Serialize, Debug, PartialEq)]
 pub struct Situacao {
@@ -26,7 +26,7 @@ pub fn procura(atual: &str) -> Result<Situacao, String> {
         .into();
     let mut r = match agente
         .get(PEDIDO)
-        .header("User-Agent", "dedilha")
+        .header("User-Agent", "digitai")
         .header("Accept", "application/vnd.github+json")
         .call()
     {

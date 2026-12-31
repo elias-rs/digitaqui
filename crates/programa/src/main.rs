@@ -1,4 +1,4 @@
-//! A janela do Dedilha. As telas (pasta `ui`) vão dentro do executável e aparecem no
+//! A janela do Digitaí. As telas (pasta `ui`) vão dentro do executável e aparecem no
 //! componente web do próprio sistema: WebView2 no Windows e WebKitGTK no Linux.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -31,10 +31,10 @@ fn main() {
 
 fn pasta() -> Result<PathBuf, String> {
     // Para testes ou para levar os perfis em outro lugar
-    if let Some(p) = std::env::var_os("DEDILHA_PASTA") {
+    if let Some(p) = std::env::var_os("DIGITAI_PASTA") {
         return Ok(p.into());
     }
-    directories::ProjectDirs::from("", "", "Dedilha")
+    directories::ProjectDirs::from("", "", "Digitai")
         .map(|d| d.data_local_dir().to_owned())
         .ok_or_else(|| "Não encontrei a pasta do usuário.".into())
 }
@@ -50,7 +50,7 @@ fn roda() -> Result<(), String> {
     let pasta = pasta()?;
     let laco = EventLoopBuilder::<Aviso>::with_user_event().build();
     let janela = WindowBuilder::new()
-        .with_title("Dedilha")
+        .with_title("Digitaí")
         .with_inner_size(LogicalSize::new(1280.0, 840.0))
         .with_min_inner_size(LogicalSize::new(760.0, 560.0))
         .with_window_icon(icone())
@@ -128,7 +128,7 @@ fn roda() -> Result<(), String> {
 }
 
 fn icone() -> Option<Icon> {
-    let i = image::load_from_memory(include_bytes!("../../../icones/dedilha-64.png"))
+    let i = image::load_from_memory(include_bytes!("../../../icones/digitai-64.png"))
         .ok()?
         .into_rgba8();
     let (l, a) = i.dimensions();
@@ -139,7 +139,7 @@ fn icone() -> Option<Icon> {
 fn mostra_erro(e: &str) {
     use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
     let w = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
-    let (t, m) = (w("Dedilha"), w(e));
+    let (t, m) = (w("Digitaí"), w(e));
     // SAFETY: os dois textos terminam em zero e vivem até a função voltar.
     unsafe {
         MessageBoxW(
@@ -153,5 +153,5 @@ fn mostra_erro(e: &str) {
 
 #[cfg(not(windows))]
 fn mostra_erro(e: &str) {
-    eprintln!("Dedilha: {e}");
+    eprintln!("Digitaí: {e}");
 }

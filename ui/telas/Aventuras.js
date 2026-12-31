@@ -7,7 +7,7 @@ export default class Aventuras extends Comum {
     super(p);
     let f = [];
     try {
-      f = JSON.parse(loja.getItem('dedilha-figurinhas') || '[]');
+      f = JSON.parse(loja.getItem('digitai-figurinhas') || '[]');
     } catch (e) {}
     this.state = { ap: this.lerAp(p), f };
   }
@@ -33,8 +33,8 @@ export default class Aventuras extends Comum {
         d: i * 60 + 'ms',
         tem: s.f.includes(a.id),
         ir: () => {
-          sessao.setItem('dedilha-av', a.id);
-          sessao.setItem('dedilha-crianca', '1');
+          sessao.setItem('digitai-av', a.id);
+          sessao.setItem('digitai-crianca', '1');
         }
       }))
     };

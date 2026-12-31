@@ -6,7 +6,7 @@ export default class Trilha extends Comum {
   constructor(p) {
     super(p);
     const pf = { nome: perfil.nome, modo: perfil.modo },
-      md = sessao.getItem('dedilha-aba') || pf.modo || 'basico';
+      md = sessao.getItem('digitai-aba') || pf.modo || 'basico';
     this.state = Object.assign({ pf, inf: md === 'infantil', ap: this.lerAp(p) }, this.onde(md === 'expert' ? 1 : 0));
   }
   onde(m) {
@@ -14,8 +14,8 @@ export default class Trilha extends Comum {
     return { m, s, n: Math.floor((s - 1) / 50) };
   }
   leva(o) {
-    sessao.setItem('dedilha-sessao', JSON.stringify(Object.assign({ modo: this.state.m ? 'expert' : 'basico', n: this.state.s }, o)));
-    sessao.setItem('dedilha-crianca', '0');
+    sessao.setItem('digitai-sessao', JSON.stringify(Object.assign({ modo: this.state.m ? 'expert' : 'basico', n: this.state.s }, o)));
+    sessao.setItem('digitai-crianca', '0');
   }
   lista(k) {
     try {
@@ -35,7 +35,7 @@ export default class Trilha extends Comum {
   }
   aba(id) {
     try {
-      sessao.setItem('dedilha-aba', id);
+      sessao.setItem('digitai-aba', id);
     } catch (e) {}
     this.setState(Object.assign({ inf: id === 'infantil' }, this.onde(id === 'expert' ? 1 : 0)));
   }
@@ -166,7 +166,7 @@ export default class Trilha extends Comum {
       visita: s.inf && s.pf.modo !== 'infantil',
       titulo: s.inf ? (s.pf.modo === 'infantil' && s.pf.nome ? 'Oi, ' + s.pf.nome + '!' : 'Hora de brincar') : 'Sua trilha',
       subT: s.inf ? 'Escolha um jogo ou uma aventura' : ateN + ' de 150 sessões concluídas',
-      figs: this.lista('dedilha-figurinhas').length ? this.lista('dedilha-figurinhas').length + ' de 6 figurinhas.' : '',
+      figs: this.lista('digitai-figurinhas').length ? this.lista('digitai-figurinhas').length + ' de 6 figurinhas.' : '',
       jogos: [
         ['pedras', '#JogoPedras', 'Pedras do rio', 'Escreva palavras para pular as pedras'],
         ['baloes', '#JogoBaloes', 'Festa dos balões', 'Ache a letra antes que o balão suba'],
@@ -179,7 +179,7 @@ export default class Trilha extends Comum {
         nome: j[2],
         txt: j[3],
         d: i * 70 + 'ms',
-        feito: this.lista('dedilha-jogos').includes(j[0])
+        feito: this.lista('digitai-jogos').includes(j[0])
       })),
       niveis: T.map((n, i) => ({
         nome: n[0],

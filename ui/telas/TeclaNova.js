@@ -13,7 +13,7 @@ export default class TeclaNova extends Comum {
     this.state = { ap: this.lerAp(p), n: 0, ruim: false };
     let n = 1;
     try {
-      n = JSON.parse(sessao.getItem('dedilha-sessao')).n;
+      n = JSON.parse(sessao.getItem('digitai-sessao')).n;
     } catch (e) {}
     this.i = infoBasico(n);
     const us = /^us/.test(this.state.ap.layout),

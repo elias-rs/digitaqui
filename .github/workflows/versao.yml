@@ -12,8 +12,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev
       - uses: dtolnay/rust-toolchain@stable
       - run: cargo test --locked --workspace
-      - run: source pacotes/sem-caminhos.sh && cargo build --release --locked -p dedilha
-      - run: bash pacotes/linux.sh target/release/dedilha
+      - run: source pacotes/sem-caminhos.sh && cargo build --release --locked -p digitai
+      - run: bash pacotes/linux.sh target/release/digitai
       - run: sudo apt-get install -y ./entrega/*.deb
       - uses: actions/upload-artifact@v4
         with: { name: linux, path: entrega/* }
@@ -29,7 +29,7 @@ jobs:
       - name: Abre e continua aberto
         shell: pwsh
         run: |
-          $p = Start-Process target\release\dedilha.exe -PassThru
+          $p = Start-Process target\release\digitai.exe -PassThru
           Start-Sleep 12
           if ($p.HasExited) { throw "O programa fechou sozinho: $($p.ExitCode)" }
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -58,7 +58,7 @@ jobs:
           # A versão pode já existir, se a etiqueta foi criada pela página do GitHub
           if gh release view "$V" > /dev/null 2>&1; then
             gh release upload "$V" entrega/* --clobber
-            gh release edit "$V" --title "Dedilha ${V#v}" --notes-file docs/novidades.md
+            gh release edit "$V" --title "Digitaí ${V#v}" --notes-file docs/novidades.md
           else
-            gh release create "$V" entrega/* --title "Dedilha ${V#v}" --notes-file docs/novidades.md --verify-tag
+            gh release create "$V" entrega/* --title "Digitaí ${V#v}" --notes-file docs/novidades.md --verify-tag
           fi
