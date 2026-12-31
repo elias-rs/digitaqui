@@ -32,6 +32,7 @@ fn tipo(caminho: &str) -> &'static str {
         "js" => "text/javascript; charset=utf-8",
         "css" => "text/css; charset=utf-8",
         "webp" => "image/webp",
+        "svg" => "image/svg+xml",
         "woff2" => "font/woff2",
         _ => "text/plain; charset=utf-8",
     }

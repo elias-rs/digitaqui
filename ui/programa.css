@@ -82,3 +82,18 @@ body {
 .sala {
   max-height: calc(100vh - 300px);
 }
+
+/* Ícone do programa na entrada: claro no tema claro, escuro no escuro */
+.icone-app {
+  width: 104px;
+  height: 104px;
+  background: url(capas/icone-claro.svg) center / contain no-repeat;
+}
+.t-escuro .icone-app {
+  background-image: url(capas/icone-escuro.svg);
+}
+@media (prefers-color-scheme: dark) {
+  .app:not(.t-claro) .icone-app {
+    background-image: url(capas/icone-escuro.svg);
+  }
+}
