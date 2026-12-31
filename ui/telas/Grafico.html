@@ -1,0 +1,12 @@
+<div class="{{c}}" style="width: 100%; padding: {{pad}}">
+<div class="graf-a" tabindex="0" role="img" aria-label="{{alt}}" ref="{{palco}}" onMouseMove="{{passa}}" onMouseLeave="{{sai}}" onKeyDown="{{tecla}}" onBlur="{{sai}}">
+<svg class="graf" viewBox="{{vb}}" aria-hidden="true"><defs><linearGradient id="{{idA}}" x1="0" y1="0" x2="0" y2="1"><stop class="ga1" offset="0"></stop><stop class="ga2" offset="1"></stop></linearGradient><linearGradient id="{{idB}}" x1="0" y1="0" x2="1" y2="0"><stop class="gb1" offset="0"></stop><stop class="gb2" offset="1"></stop></linearGradient></defs>
+<repete list="{{linhas}}" as="l"><g><path class="grade" d="{{l.d}}"></path><text x="38" y="{{l.ty}}" text-anchor="end">{{l.v}}</text></g></repete>
+<repete list="{{tempos}}" as="t"><text x="{{t.x}}" y="{{baixo}}" text-anchor="middle">{{t.v}}</text></repete>
+<g class="revela"><path class="cru-a" d="{{cruA}}" fill="{{urlA}}"></path><path class="cru" d="{{cru}}"></path><path class="media" d="{{media}}" fill="{{urlB}}"></path></g>
+<repete list="{{erros}}" as="e"><circle class="erro" cx="{{e.x}}" cy="{{e.y}}" r="5"></circle></repete>
+<g class="cabeca-g"><path class="g-aro" d="{{aro}}"></path><path class="g-nuc" d="{{nuc}}"></path><ellipse class="g-luz" cx="{{lx}}" cy="{{ly}}" rx="3.600" ry="2.200"></ellipse></g>
+<se value="{{mira}}"><g class="mira"><path d="{{miraD}}"></path><circle class="mc" cx="{{mx}}" cy="{{my1}}" r="4.500"></circle><circle class="mm" cx="{{mx}}" cy="{{my2}}" r="5.500"></circle></g></se>
+</svg></div>
+<p class="graf-l"><se value="{{mira}}"><span class="graf-n" aria-live="polite"><b>{{mT}}</b><i class="lm"></i>média {{mM}}<i class="lc"></i>no segundo {{mR}}{{mE}}</span></se><se value="{{semMira}}"><span><i class="lm"></i>média até ali</span><span><i class="lc"></i>velocidade em cada segundo</span><span><i class="le"></i>erro</span></se></p>
+</div>

@@ -1,0 +1,84 @@
+/* Ajustes do programa instalado: a janela é do sistema, então não há barra desenhada */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: Canvas;
+  color-scheme: light dark;
+}
+body {
+  overflow: auto;
+}
+#dedilha {
+  min-height: 100%;
+}
+.app {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.edita,
+.app input,
+.app textarea,
+.codigo {
+  user-select: text;
+  -webkit-user-select: text;
+}
+.palco,
+.entrada-j,
+.fim-tela {
+  inset: 0;
+}
+.barra {
+  margin-top: 8px;
+}
+/* Textos longos: a caixa mostra três linhas e acompanha o cursor */
+.licao .texto {
+  max-height: 4.65em;
+  overflow: hidden;
+  scroll-behavior: smooth;
+}
+.v-leve .licao .texto {
+  scroll-behavior: auto;
+}
+.licao.escondida .texto span:not(.ok):not(.mal) {
+  opacity: 0.06;
+}
+.erro-f {
+  min-height: 20px;
+  font-size: 14px;
+  color: var(--erro);
+  text-align: center;
+}
+.codigo {
+  font:
+    600 26px 'Atkinson Hyperlegible Mono',
+    monospace;
+  letter-spacing: 0.06em;
+  padding: 18px 12px;
+  text-align: center;
+  border-radius: var(--raio);
+  background: var(--cartao);
+  box-shadow: 0 0 0 1px var(--linha);
+}
+.solto-b {
+  border: 0;
+  background: none;
+  padding: 8px 4px;
+  font-size: 14px !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--tinta2) !important;
+}
+.modelo.cursiva {
+  font-family: 'Segoe Script', 'Comic Neue', 'Z003', cursive;
+}
+.modelo .longe {
+  opacity: 0;
+}
+.edita,
+.modelo {
+  min-height: 0;
+}
+.sala {
+  max-height: calc(100vh - 300px);
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dedilha
+Comment=Aprenda a digitar com todos os dedos
+Exec=dedilha
+Icon=dedilha
+Terminal=false
+Categories=Education;
+Keywords=digitação;teclado;typing;
+StartupWMClass=dedilha
