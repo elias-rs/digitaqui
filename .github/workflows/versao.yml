@@ -32,7 +32,14 @@ jobs:
           $p = Start-Process target\release\dedilha.exe -PassThru
           Start-Sleep 12
           if ($p.HasExited) { throw "O programa fechou sozinho: $($p.ExitCode)" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $t = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $t.Width, $t.Height
+          [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size)
+          $i.Save("$PWD\tela.png")
           Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with: { name: tela-windows, path: tela.png }
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: entrega/* }
   publicar:
@@ -43,7 +50,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { path: entrega, merge-multiple: true }
+        with: { path: entrega, pattern: '{linux,windows}', merge-multiple: true }
       - env: { GH_TOKEN: '${{ github.token }}', V: '${{ github.ref_name }}' }
         run: |
           test "$V" = "v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"

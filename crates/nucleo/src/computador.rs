@@ -27,7 +27,7 @@ fn memoria_mb() -> Option<u64> {
         ..Default::default()
     };
     // SAFETY: a estrutura é nossa e leva o próprio tamanho, como a função exige.
-    (unsafe { GlobalMemoryStatusEx(&mut m) } != 0).then(|| m.ullTotalPhys / 1024 / 1024)
+    (unsafe { GlobalMemoryStatusEx(&mut m) } != 0).then_some(m.ullTotalPhys / 1024 / 1024)
 }
 
 #[cfg(not(any(windows, target_os = "linux")))]
