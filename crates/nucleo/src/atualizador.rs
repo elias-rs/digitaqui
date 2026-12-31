@@ -383,6 +383,7 @@ impl PastaTemporaria {
         let mut b = [0; 8];
         getrandom::fill(&mut b).map_err(|e| e.to_string())?;
         let p = std::env::temp_dir().join(format!("digitaqui-{:016x}", u64::from_ne_bytes(b)));
+        #[cfg_attr(windows, allow(unused_mut))]
         let mut c = fs::DirBuilder::new();
         #[cfg(unix)]
         std::os::unix::fs::DirBuilderExt::mode(&mut c, 0o700);
