@@ -21,9 +21,9 @@ Feito em Rust, em português, sem anúncios e sem conta na internet.
 - **Uma janela só:** abrir o programa de novo traz para a frente a janela que já está aberta.
 - Quatro visuais: Vidro, Líquido, Expressivo e **Leve**, que é escolhido sozinho em computadores modestos.
 
-| Lição | Expert |
-| --- | --- |
-| ![Lição com as mãos sobre o teclado](docs/licao.png) | ![Treino de documento](docs/expert.png) |
+| Infantil | Lição | Expert |
+| --- | --- | --- |
+| ![Trilha do Infantil](docs/infantil.png) | ![Lição com as mãos sobre o teclado](docs/licao.png) | ![Treino de documento](docs/expert.png) |
 
 ## Instalar
 
