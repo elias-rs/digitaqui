@@ -1,12 +1,13 @@
 import { api } from './ponte.js';
 import { BASICO, EXPERT } from '../dados/sessoes.js';
 import { LICOES } from '../dados/infantil.js';
+import { JOVEM } from '../dados/jovem.js';
 
 // ===== Dados do perfil aberto. Só saem da memória cifrados, pelo núcleo em Rust. O visitante não grava nada =====
 const novo = () => ({
   kv: {},
-  prog: { basico: {}, expert: {}, infantil: {} },
-  base: { basico: 0, expert: 0, infantil: 0 },
+  prog: { basico: {}, expert: {}, infantil: {}, jovem: {} },
+  base: { basico: 0, expert: 0, infantil: 0, jovem: 0 },
   teclas: {},
   dias: [],
   pratica: 0,
@@ -17,7 +18,7 @@ const novo = () => ({
   raio: 0,
   insignias: {},
   // Sem freios: a última lição vencida (150 = nenhuma) e o melhor resultado de cada uma
-  livre: { basico: { ate: 150, r: {} }, expert: { ate: 150, r: {} }, infantil: { ate: 150, r: {} } }
+  livre: { basico: { ate: 150, r: {} }, expert: { ate: 150, r: {} }, infantil: { ate: 150, r: {} }, jovem: { ate: 150, r: {} } }
 });
 export const maquina = { fraco: false, layout: 'abnt2', versao: '', aparencia: null, perfis: [] };
 export let perfil = { id: '', nome: '', modo: '', visitante: true };
@@ -38,6 +39,10 @@ export function abre(p, dados) {
   // Perfis criados antes da trilha do Infantil
   D.prog.infantil ||= {};
   D.base.infantil ||= 0;
+  // Perfis criados antes da fase Jovem
+  D.prog.jovem ||= {};
+  D.base.jovem ||= 0;
+  D.livre.jovem ||= { ate: 150, r: {} };
   memoria.clear();
   if (!D.kv['digitaqui-aparencia'] && maquina.aparencia) D.kv['digitaqui-aparencia'] = JSON.stringify(maquina.aparencia);
 }
@@ -91,8 +96,9 @@ export const daqui = (n = 0) => {
   return d;
 };
 const hoje = () => dia(daqui());
-const TOTAL = { basico: BASICO.length, expert: EXPERT.length, infantil: LICOES.length };
-const minimo = (modo, n) => (modo === 'infantil' ? LICOES[n - 1].min || 0 : (modo === 'expert' ? EXPERT : BASICO)[n - 1][5]);
+const TOTAL = { basico: BASICO.length, expert: EXPERT.length, infantil: LICOES.length, jovem: JOVEM.length };
+const minimo = (modo, n) =>
+  modo === 'infantil' ? LICOES[n - 1].min || 0 : modo === 'jovem' ? JOVEM[n - 1][3] : (modo === 'expert' ? EXPERT : BASICO)[n - 1][5];
 export const feita = (modo, n) => n <= D.base[modo] || !!(D.prog[modo][n] && D.prog[modo][n].ok);
 export const ate = modo => {
   let n = 0;
@@ -247,7 +253,7 @@ export const ritmo = modo => {
 };
 export function resumo() {
   let e = 0;
-  for (const m of ['basico', 'expert', 'infantil']) for (const n in D.prog[m]) e += D.prog[m][n].e || 0;
+  for (const m of ['basico', 'expert', 'infantil', 'jovem']) for (const n in D.prog[m]) e += D.prog[m][n].e || 0;
   try {
     for (const v of Object.values(JSON.parse(D.kv['digitaqui-estrelas'] || '{}'))) e += v;
   } catch (x) {

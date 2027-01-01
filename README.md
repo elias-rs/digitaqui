@@ -14,6 +14,7 @@ Feito em Rust, em português, sem anúncios e sem conta na internet.
 - **Básico:** 150 sessões, da posição dos dedos até textos com acento, número e símbolo. As mãos na tela mostram o dedo de cada tecla.
 - **Expert:** 150 sessões de digitação de documentos, com o modelo ao lado e os atalhos usados em editores de texto.
 - **Infantil:** trilha própria de 50 lições, das primeiras letras a pequenas histórias, com 10 aventuras, 10 minigames que acompanham o nível da criança, textos que não se repetem e uma coleção de 59 insígnias, das comuns às míticas. Cada minigame e cada aventura tem a sua música. Em perfil infantil, as 150 sessões do Básico também abrem com os personagens.
+- **Jovem:** 50 sessões com assuntos do Ensino Médio: mensagens, Enem, esporte, música e tecnologia.
 - **Sem freios:** da lição 151 em diante, para quem terminou a trilha do seu modo. A pista de palavras não para, não tem fim e fica mais rápida a cada centena. Passa quem acerta pelo menos 70% até o tempo acabar.
 - **Ofensiva:** conta os dias seguidos de treino. Os pontos ganhos treinando servem para congelar fins de semana, feriados e férias.
 - **Modo descontraído:** palavras soltas, sem acento nem pontuação.

@@ -1,5 +1,6 @@
 import { loja, sessao, perfil, conclui, contaTecla, teclasFracas, piorSessao, nivela, treinou, ate } from '../nucleo/loja.js';
 import { infoBasico, textoBasico, textoFracas, textoTeste, nivelDoTeste } from '../nucleo/licoes.js';
+import { TOTAL_J, infoJovem, textoJovem } from '../dados/jovem.js';
 import { AV } from '../dados/aventuras.js';
 import { dedoDe } from '../nucleo/dedos.js';
 import { Comum } from '../nucleo/comum.js';
@@ -43,7 +44,13 @@ export default class Licao extends Comum {
     } catch (e) {}
     this.modo = q.modo || 'basico';
     this.tipo = q.tipo || 'licao';
-    let n = q.n || (this.modo === 'infantil' ? Math.min(TOTAL, ate('infantil') + 1) : Math.min(150, ate('basico') + 1));
+    let n =
+      q.n ||
+      (this.modo === 'infantil'
+        ? Math.min(TOTAL, ate('infantil') + 1)
+        : this.modo === 'jovem'
+          ? Math.min(TOTAL_J, ate('jovem') + 1)
+          : Math.min(150, ate('basico') + 1));
     if (n === 148 && this.modo === 'basico' && this.tipo === 'licao' && piorSessao('basico')) n = piorSessao('basico');
     this.i =
       this.tipo === 'aventura'
@@ -61,7 +68,9 @@ export default class Licao extends Comum {
               }
             : this.tipo === 'reforco'
               ? { n, foco: 'Reforço rápido', sub: 'As teclas em que você mais errou', meta: 20, min: 90 }
-              : infoBasico(n);
+              : this.modo === 'jovem'
+                ? infoJovem(n)
+                : infoBasico(n);
     this.nPedido = q.n || n;
     const ap = this.lerAp(p),
       k = this.modo === 'infantil' || this.tipo === 'aventura' || infantilPadrao(ap);
@@ -83,7 +92,9 @@ export default class Licao extends Comum {
                   ? textoTeste(this.modo)
                   : this.tipo === 'reforco'
                     ? textoFracas(teclasFracas(5).join(''))
-                    : textoBasico(this.i.n, { layout, fracas: teclasFracas(8).join('') })
+                    : this.modo === 'jovem'
+                      ? textoJovem(this.i.n)
+                      : textoBasico(this.i.n, { layout, fracas: teclasFracas(8).join('') })
               );
     // Onde cada etapa começa no texto completo
     let p = 0;
@@ -310,6 +321,7 @@ export default class Licao extends Comum {
       if (this.tipo === 'teste') {
         n.nivel = nivelDoTeste(this.modo, ppm, prec);
         if (this.modo === 'infantil') n.nivel = Math.min(40, doBasico(n.nivel));
+        if (this.modo === 'jovem') n.nivel = Math.min(40, Math.floor(n.nivel / 30) * 10);
         nivela(this.modo, n.nivel);
       }
     }
