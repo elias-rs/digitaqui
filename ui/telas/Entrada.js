@@ -4,8 +4,8 @@ import { vai } from '../nucleo/app.js';
 import { Comum } from '../nucleo/comum.js';
 import { toca } from '../nucleo/som.js';
 
-const MODOS = ['basico', 'basico', 'infantil', 'expert'],
-  ROT = { basico: 'Básico', infantil: 'Infantil', expert: 'Expert' },
+const MODOS = ['basico', 'basico', 'infantil', 'jovem', 'expert'],
+  ROT = { basico: 'Básico', infantil: 'Infantil', jovem: 'Jovem', expert: 'Expert' },
   CORES = ['f5', 'f2e', 'f4', 'f3', 'f2d', 'f1'];
 const campo = id => (document.getElementById(id) || {}).value || '';
 export default class Entrada extends Comum {
@@ -211,7 +211,7 @@ export default class Entrada extends Comum {
       teclaC: enter(() => this.criar()),
       teclaR: enter(() => this.recuperar()),
       aviso: noPrograma ? '' : 'Modo de ensaio: nada será gravado.',
-      modos: ['Nunca digitei', 'Básico', 'Infantil', 'Expert'].map((nome, i) => ({
+      modos: ['Nunca digitei', 'Básico', 'Infantil', 'Jovem', 'Expert'].map((nome, i) => ({
         nome,
         on: s.modo === i,
         pegar: () => this.setState({ modo: i })

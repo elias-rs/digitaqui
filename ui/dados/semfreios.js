@@ -64,7 +64,7 @@ export const pista = k => PISTAS[(k - 151) % 10];
 export const centena = k => (k < 200 ? 0 : Math.floor(k / 100) - 1);
 // A velocidade sobe a cada centena, cada vez menos, e nunca passa do teto. Como bastam 70% de acertos,
 // o ritmo real exigido no teto é de 31 (Infantil), 69 (Básico) e 87 (Expert) palavras por minuto.
-const FAIXA = { infantil: [18, 44], basico: [52, 98], expert: [74, 124] };
+const FAIXA = { infantil: [18, 44], jovem: [46, 92], basico: [52, 98], expert: [74, 124] };
 export function velocidade(modo, k) {
   const [a, b] = FAIXA[modo],
     e = centena(k),

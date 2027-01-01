@@ -15,6 +15,7 @@ import {
 } from '../nucleo/loja.js';
 import { infoBasico, infoExpert } from '../nucleo/licoes.js';
 import { MUNDOS } from '../dados/infantil.js';
+import { JOVEM, UNIDADES_J, infoJovem } from '../dados/jovem.js';
 import { JOGOS } from '../dados/jogos.js';
 import { AV } from '../dados/aventuras.js';
 import { INSIGNIAS } from '../dados/insignias.js';
@@ -25,6 +26,10 @@ import { toca } from '../nucleo/som.js';
 import { vai } from '../nucleo/app.js';
 import { Comum } from '../nucleo/comum.js';
 
+const MODO = ['basico', 'expert', 'jovem'],
+  TAM = [150, 150, JOVEM.length];
+// Criança e jovem não veem a trilha um do outro
+const ABAS = { infantil: ['infantil', 'basico'], jovem: ['jovem', 'basico', 'expert'] };
 export default class Trilha extends Comum {
   constructor(p) {
     super(p);
@@ -32,14 +37,14 @@ export default class Trilha extends Comum {
       ap = this.lerAp(p),
       // Quem trocou o padrão para Básico nas configurações começa por ele
       md = sessao.getItem('digitaqui-aba') || (infantilPadrao(ap) ? 'infantil' : pf.modo === 'infantil' ? 'basico' : pf.modo) || 'basico';
-    this.state = Object.assign({ pf, inf: md === 'infantil', ap }, this.onde(md === 'expert' ? 1 : 0));
+    this.state = Object.assign({ pf, inf: md === 'infantil', ap }, this.onde(Math.max(0, MODO.indexOf(md))));
   }
   onde(m) {
-    const s = Math.min(150, ate(m ? 'expert' : 'basico') + 1);
+    const s = Math.min(TAM[m], ate(MODO[m]) + 1);
     return { m, s, n: Math.floor((s - 1) / 50) };
   }
   leva(o) {
-    sessao.setItem('digitaqui-sessao', JSON.stringify(Object.assign({ modo: this.state.m ? 'expert' : 'basico', n: this.state.s }, o)));
+    sessao.setItem('digitaqui-sessao', JSON.stringify(Object.assign({ modo: MODO[this.state.m], n: this.state.s }, o)));
   }
   lista(k) {
     try {
@@ -52,7 +57,7 @@ export default class Trilha extends Comum {
     this.desligaTeclas();
   }
   cor() {
-    return this.state.inf ? 'n0' : 'n' + Math.floor((this.state.s - 1) / 50);
+    return this.state.inf ? 'n0' : this.state.m === 2 ? 'n2' : 'n' + Math.floor((this.state.s - 1) / 50);
   }
   doce() {
     return !!this.state.inf || (!this.state.m && super.doce());
@@ -61,14 +66,14 @@ export default class Trilha extends Comum {
     try {
       sessao.setItem('digitaqui-aba', id);
     } catch (e) {}
-    this.setState(Object.assign({ inf: id === 'infantil' }, this.onde(id === 'expert' ? 1 : 0)));
+    this.setState(Object.assign({ inf: id === 'infantil' }, this.onde(Math.max(0, MODO.indexOf(id)))));
   }
   // Sem freios: fica no alto depois de aberta; antes, no fim da trilha, mostrando quanto falta
   valsLivre(modo) {
     const aberta = abriuLivre(modo),
       L = livre(modo),
       n = L.ate + 1,
-      tot = modo === 'infantil' ? TOTAL : 150,
+      tot = modo === 'infantil' ? TOTAL : TAM[MODO.indexOf(modo)],
       f = Math.min(tot, ate(modo)),
       ir = k => {
         sessao.setItem('digitaqui-livre', JSON.stringify({ modo, n: k }));
@@ -239,11 +244,12 @@ export default class Trilha extends Comum {
             ['Simulados', 'Provas completas com tempo']
           ]
         ]
-      ]
+      ],
+      [['Jovem', UNIDADES_J]]
     ][s.m];
-    const modo = s.m ? 'expert' : 'basico',
+    const modo = MODO[s.m],
       ateN = ate(modo),
-      i0 = s.m ? infoExpert(s.s) : infoBasico(s.s),
+      i0 = [infoBasico, infoExpert, infoJovem][s.m](s.s),
       R = resumo(),
       O = ofensiva(),
       vel = ritmo(modo),
@@ -264,24 +270,32 @@ export default class Trilha extends Comum {
         G && G.p
           ? 'Seu melhor: ' + G.p + ' palavras por minuto e ' + G.q + '% de precisão'
           : 'Meta: ' + i0.meta + ' palavras por minuto e ' + i0.min + '% de precisão',
-      arte: (s.m
-        ? ['N', '¶', 'Aa']
-        : /^\S{2,3}$/.test(i0.novas || '')
-          ? [...i0.novas.toUpperCase()]
-          : [
-              ['F', 'J', 'D'],
-              ['Q', 'P', 'E'],
-              ['V', 'M', 'Z'],
-              ['LH', 'QU', 'RR'],
-              ['A', '.', '?'],
-              ['~', '´', 'Ç'],
-              ['A', 'É', 'O'],
-              ['1', '5', '9'],
-              ['@', '%', '&'],
-              ['F', 'J', 'F']
-            ][Math.min(un, 9)]
+      arte: (s.m === 2
+        ? [
+            ['O', 'i', '!'],
+            ['A', '+', '?'],
+            ['2', 'x', '1'],
+            ['♪', '♫', '♪'],
+            ['<', '/', '>']
+          ][un]
+        : s.m
+          ? ['N', '¶', 'Aa']
+          : /^\S{2,3}$/.test(i0.novas || '')
+            ? [...i0.novas.toUpperCase()]
+            : [
+                ['F', 'J', 'D'],
+                ['Q', 'P', 'E'],
+                ['V', 'M', 'Z'],
+                ['LH', 'QU', 'RR'],
+                ['A', '.', '?'],
+                ['~', '´', 'Ç'],
+                ['A', 'É', 'O'],
+                ['1', '5', '9'],
+                ['@', '%', '&'],
+                ['F', 'J', 'F']
+              ][Math.min(un, 9)]
       ).map(x => ({ x })),
-      corB: 'var(--c' + (Math.floor(un / 5) + 1) + ')',
+      corB: s.m === 2 ? 'var(--c3)' : 'var(--c' + (Math.floor(un / 5) + 1) + ')',
       ritmo: vel ? vel + ' de ' + i0.meta : 'Meta de ' + i0.meta,
       ritmoW: Math.min(100, Math.round((vel / i0.meta) * 100)) + '%',
       reforco: fr.length ? 'Você mais errou: ' + fr.join(', ') : 'Aparece depois das primeiras lições',
@@ -298,17 +312,20 @@ export default class Trilha extends Comum {
       feitas: ateN,
       modos: [
         ['infantil', 'Infantil'],
+        ['jovem', 'Jovem'],
         ['basico', 'Básico'],
         ['expert', 'Expert']
       ]
-        .slice(0, s.pf.modo === 'infantil' ? 2 : 3)
-        .map(x => ({ nome: x[1], on: x[0] === (s.inf ? 'infantil' : s.m ? 'expert' : 'basico'), pegar: () => this.aba(x[0]) })),
+        .filter(x => (ABAS[s.pf.modo] || [x[0]]).includes(x[0]))
+        .map(x => ({ nome: x[1], on: x[0] === (s.inf ? 'infantil' : MODO[s.m]), pegar: () => this.aba(x[0]) })),
       ...(s.inf ? this.valsInf() : {}),
       infantil: s.inf,
       estudo: !s.inf,
       visita: s.inf && s.pf.modo !== 'infantil',
       titulo: s.inf ? (s.pf.modo === 'infantil' && s.pf.nome ? 'Oi, ' + s.pf.nome + '!' : 'Hora de brincar') : 'Sua trilha',
-      subT: s.inf ? Math.min(TOTAL, ate('infantil')) + ' de ' + TOTAL + ' lições concluídas' : ateN + ' de 150 sessões concluídas',
+      subT: s.inf
+        ? Math.min(TOTAL, ate('infantil')) + ' de ' + TOTAL + ' lições concluídas'
+        : ateN + ' de ' + TAM[s.m] + ' sessões concluídas',
       figs: this.lista('digitaqui-figurinhas').length
         ? this.lista('digitaqui-figurinhas').length + ' de ' + AV.length + ' figurinhas.'
         : '',
@@ -321,6 +338,7 @@ export default class Trilha extends Comum {
         d: Math.min(i, 6) * 60 + 'ms',
         feito: this.lista('digitaqui-jogos').includes(j.id)
       })),
+      temNiveis: T.length > 1,
       niveis: T.map((n, i) => ({
         nome: n[0],
         faixa: i * 50 + 1 + ' a ' + (i * 50 + 50),
@@ -353,7 +371,7 @@ export default class Trilha extends Comum {
       escolha: 'Sessão ' + s.s + ': ' + (des ? 'desafio de ' : '') + (des ? u[0].toLowerCase() : u[0]),
       escolhaSub: livre ? u[1] : 'Conclua as sessões anteriores ou faça o teste de nível para liberar.',
       acao: livre ? (s.s <= ateN ? 'Praticar de novo' : 'Começar') : 'Fazer teste de nível',
-      ir: !livre ? '#Licao' : s.m ? '#Expert' : i0.novas ? '#TeclaNova' : '#Licao',
+      ir: !livre ? '#Licao' : s.m === 1 ? '#Expert' : i0.novas ? '#TeclaNova' : '#Licao',
       comecar: () => this.leva(livre ? { tipo: 'licao' } : { tipo: 'teste' }),
       reforcar: () => this.leva({ tipo: 'reforco' }),
       testar: () => this.leva({ tipo: 'teste' })
